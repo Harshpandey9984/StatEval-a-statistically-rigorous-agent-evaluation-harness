@@ -7,6 +7,7 @@ out of the box with zero extra SDK dependencies.
 from __future__ import annotations
 
 import os
+import re
 import time
 from typing import Any
 
@@ -21,11 +22,34 @@ GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta"
 
 
 class GeminiAPIError(RuntimeError):
-    """HTTP error raised by Gemini API with status_code preserved for retry classification."""
+    """HTTP error raised by Gemini API with status_code and retry_after_s preserved."""
 
-    def __init__(self, status_code: int, message: str) -> None:
+    def __init__(self, status_code: int, message: str, retry_after_s: float | None = None) -> None:
         super().__init__(f"Gemini API HTTP {status_code}: {message}")
         self.status_code = status_code
+        self.retry_after_s = retry_after_s
+
+
+_RETRY_IN_RE = re.compile(r"retry\s+in\s+([0-9]+(?:\.[0-9]+)?)s", re.IGNORECASE)
+_RETRY_DELAY_RE = re.compile(r'"retryDelay"\s*:\s*"([0-9]+(?:\.[0-9]+)?)s"')
+
+
+def _parse_retry_after_s(resp: httpx.Response) -> float | None:
+    header = resp.headers.get("Retry-After")
+    if header:
+        try:
+            return float(header)
+        except ValueError:
+            pass
+    body = resp.text[:2000]
+    for pattern in (_RETRY_IN_RE, _RETRY_DELAY_RE):
+        m = pattern.search(body)
+        if m:
+            try:
+                return float(m.group(1))
+            except ValueError:
+                pass
+    return None
 
 
 def _resolve_gemini_api_key() -> str:
@@ -66,7 +90,11 @@ async def _post_generate_content(
     url = f"{GEMINI_API_BASE}/models/{model}:generateContent"
     resp = await client.post(url, params={"key": api_key}, json=payload)
     if resp.status_code >= 400:
-        raise GeminiAPIError(resp.status_code, resp.text[:400])
+        raise GeminiAPIError(
+            resp.status_code,
+            resp.text[:600],
+            retry_after_s=_parse_retry_after_s(resp),
+        )
     data: dict[str, Any] = resp.json()
     return data
 

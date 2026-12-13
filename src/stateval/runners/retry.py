@@ -49,7 +49,11 @@ async def run_with_retry(
         except Exception as exc:
             if not is_transient_error(exc) or attempt >= max_retries:
                 raise
+            retry_after = getattr(exc, "retry_after_s", None)
             jitter = float(local_rng.uniform(0.0, 0.25 * (2**attempt)))
-            delay = base_delay_s * (2**attempt) + jitter
+            if isinstance(retry_after, (int, float)) and retry_after > 0:
+                delay = min(75.0, float(retry_after) + min(2.0, jitter))
+            else:
+                delay = base_delay_s * (2**attempt) + jitter
             attempt += 1
             await asyncio.sleep(delay)

@@ -31,9 +31,18 @@ def test_build_agent_routes_gemini() -> None:
     assert isinstance(a, GeminiToolAnalystAgent)
 
 
-def test_gemini_429_is_transient() -> None:
-    err = GeminiAPIError(429, "Rate limit exceeded")
+def test_gemini_429_is_transient_and_parses_retry_after() -> None:
+    err = GeminiAPIError(429, "Rate limit exceeded", retry_after_s=12.5)
     assert is_transient_error(err) is True
+    assert err.retry_after_s == 12.5
+
+    from stateval.agents.gemini_agent import _parse_retry_after_s
+
+    resp = httpx.Response(
+        429,
+        text='{"error":{"code":429,"message":"Please retry in 37.4s."}}',
+    )
+    assert _parse_retry_after_s(resp) == pytest.approx(37.4)
 
 
 @pytest.mark.asyncio

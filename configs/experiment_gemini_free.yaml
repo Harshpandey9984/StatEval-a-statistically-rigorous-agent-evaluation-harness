@@ -1,0 +1,17 @@
+# Free-tier friendly Gemini config (concurrency=1, retry_after-aware, 3 runs/task)
+experiment_id: exp_gemini_free
+suite: suites/data_analysis
+split: test
+runs_per_task: 3
+seed: 20260101
+concurrency: 1
+budget_usd: 15.0
+max_retries: 5
+pricing_file: configs/pricing.yaml
+output_dir: results/raw
+save_traces: true
+agents:
+  - configs/agents/gemini_baseline.yaml
+  - configs/agents/gemini_analyst_selfcorrect.yaml
+  - configs/agents/gemini_analyst_no_selfcorrect.yaml
+  - configs/agents/gemini_analyst_lite.yaml
