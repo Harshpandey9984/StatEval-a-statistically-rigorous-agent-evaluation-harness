@@ -1,0 +1,9 @@
+m,sig_rate,sign_agreement,n_rep,n_full,agent_a,agent_b
+5,0.0,1.0,400,37,gemini-a0-baseline,gemini-a3-flash-lite
+10,0.0,1.0,400,37,gemini-a0-baseline,gemini-a3-flash-lite
+15,0.0,1.0,400,37,gemini-a0-baseline,gemini-a3-flash-lite
+20,0.0,1.0,400,37,gemini-a0-baseline,gemini-a3-flash-lite
+25,0.0,1.0,400,37,gemini-a0-baseline,gemini-a3-flash-lite
+30,0.0,1.0,400,37,gemini-a0-baseline,gemini-a3-flash-lite
+35,0.0,1.0,400,37,gemini-a0-baseline,gemini-a3-flash-lite
+37,0.0,1.0,400,37,gemini-a0-baseline,gemini-a3-flash-lite

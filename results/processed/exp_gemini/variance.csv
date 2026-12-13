@@ -1,0 +1,5 @@
+agent_id,icc,task_share,run_share,ms_between,ms_within,k_effective
+gemini-a0-baseline,0.0,0.0,1.0,0.0,0.0,5.0
+gemini-a1-selfcorrect,0.0,0.0,1.0,0.0,0.0,5.0
+gemini-a2-no-selfcorrect,0.0,0.0,1.0,0.0,0.0,5.0
+gemini-a3-flash-lite,0.0,0.0,1.0,0.0,0.0,5.0
