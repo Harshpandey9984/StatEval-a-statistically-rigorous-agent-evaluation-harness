@@ -1,0 +1,17 @@
+# Live Gemini Experiment Configuration (requires GEMINI_API_KEY or GOOGLE_API_KEY)
+experiment_id: exp_gemini
+suite: suites/data_analysis
+split: test
+runs_per_task: 5
+seed: 20260101
+concurrency: 3
+budget_usd: 15.0
+max_retries: 3
+pricing_file: configs/pricing.yaml
+output_dir: results/raw
+save_traces: true
+agents:
+  - configs/agents/gemini_baseline.yaml
+  - configs/agents/gemini_analyst_selfcorrect.yaml
+  - configs/agents/gemini_analyst_no_selfcorrect.yaml
+  - configs/agents/gemini_analyst_lite.yaml

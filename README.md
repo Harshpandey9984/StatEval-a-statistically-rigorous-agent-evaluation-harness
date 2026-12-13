@@ -33,7 +33,14 @@ stateval analyze --results results/smoke/raw --out results/smoke/processed
 stateval report --processed results/smoke/processed --out results/smoke/report.md
 ```
 
-To run against **live Anthropic / LangGraph SQL agents**, export `ANTHROPIC_API_KEY` (see [`.env.example`](.env.example)), preview spend with `--dry-run`, and execute:
+To run against **live Google Gemini agents** (zero extra SDK installs required; uses `GEMINI_API_KEY` from [`.env.example`](.env.example)), preview spend with `--dry-run`, and execute:
+
+```bash
+stateval run --config configs/experiment_gemini.yaml --dry-run
+stateval run --config configs/experiment_gemini.yaml --budget-usd 15
+```
+
+Or to run against **live Anthropic / LangGraph SQL agents** (`pip install -e ".[all]"` and `ANTHROPIC_API_KEY`):
 
 ```bash
 stateval run --config configs/experiment.example.yaml --dry-run

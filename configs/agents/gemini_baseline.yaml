@@ -1,0 +1,9 @@
+id: gemini-a0-baseline
+type: gemini_baseline
+model: gemini-2.5-flash
+temperature: 0.0
+max_steps: 1
+self_correction: false
+system_prompt_file: ../../prompts/baseline_v1.txt
+simulated_input_tokens: 950
+simulated_output_tokens: 180
