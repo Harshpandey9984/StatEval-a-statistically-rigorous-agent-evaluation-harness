@@ -31,7 +31,8 @@ def render_report(
     out_md_path.parent.mkdir(parents=True, exist_ok=True)
     out_html_path = out_md_path.with_suffix(".html")
 
-    fig_dir = Path(figures_dir) if figures_dir else (out_md_path.parent / "figures")
+    exp_id = str(meta.get("experiment_id", out_md_path.stem))
+    fig_dir = Path(figures_dir) if figures_dir else (out_md_path.parent / "figures" / exp_id)
     generate_all_plots(proc, fig_dir, meta)
 
     rel_fig_dir = Path(os.path.relpath(fig_dir, start=out_md_path.parent)).as_posix()

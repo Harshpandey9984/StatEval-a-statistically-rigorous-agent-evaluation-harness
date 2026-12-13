@@ -1,6 +1,6 @@
 id: gemini-a3-flash-lite
 type: gemini_analyst
-model: gemini-2.5-flash-lite
+model: gemini-3.5-flash-lite
 temperature: 0.0
 max_steps: 10
 self_correction: true

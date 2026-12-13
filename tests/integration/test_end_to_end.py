@@ -91,7 +91,7 @@ async def test_end_to_end_pipeline_and_resume(data_analysis_suite: Path, tmp_pat
     md_path, html_path = render_report(proc_dir, tmp_path / "report.md")
     assert md_path.exists() and md_path.stat().st_size > 500
     assert html_path.exists() and html_path.stat().st_size > 500
-    fig_dir = tmp_path / "figures"
+    fig_dir = tmp_path / "figures" / "int_test"
     for stem in (
         "tier_dot_whisker",
         "passk_curves",

@@ -18,7 +18,7 @@
 | **Tier 2** | `sim-a0-baseline` | `sim-sonnet-4` | **35.7%** [25.9, 45.9] | 78.4% | 5.4% | $0.0055 | $0.0154 | 1.64 | 0.90s | — |
 
 
-![Tier Dot and Whisker Plot](figures/tier_dot_whisker.png)
+![Tier Dot and Whisker Plot](figures/exp_sim/tier_dot_whisker.png)
 
 ---
 
@@ -56,7 +56,7 @@
 | `sim-a0-baseline` | 35.7% | 78.4% | 5.4% | 73.0 pp |
 
 
-![pass@k vs pass^k curves](figures/passk_curves.png)
+![pass@k vs pass^k curves](figures/exp_sim/passk_curves.png)
 
 ---
 
@@ -67,7 +67,7 @@ Comparing `sim-a1-selfcorrect` vs. `sim-a0-baseline`:
 - Classical 80% power sample size for $\Delta = 10$ pp: **74 tasks** (for $\Delta = 15$ pp: **33 tasks**)
 
 
-![Task-Budget Curve](figures/budget_curve.png)
+![Task-Budget Curve](figures/exp_sim/budget_curve.png)
 
 *Limitation:* Finite-pool subsampling without replacement overstates stability as $m$ approaches $N = 37$.
 
@@ -75,7 +75,7 @@ Comparing `sim-a1-selfcorrect` vs. `sim-a0-baseline`:
 
 ## 6. Exploratory Category Breakdown
 
-![Category Breakdown Heatmap](figures/category_heatmap.png)
+![Category Breakdown Heatmap](figures/exp_sim/category_heatmap.png)
 
 *(Exploratory only; not multiplicity-adjusted.)*
 
@@ -83,7 +83,7 @@ Comparing `sim-a1-selfcorrect` vs. `sim-a0-baseline`:
 
 ## 7. Cost vs. Accuracy Pareto Frontier
 
-![Cost vs Accuracy Pareto](figures/cost_vs_accuracy.png)
+![Cost vs Accuracy Pareto](figures/exp_sim/cost_vs_accuracy.png)
 
 ---
 
@@ -97,7 +97,7 @@ Comparing `sim-a1-selfcorrect` vs. `sim-a0-baseline`:
 | `sim-a3-small-model` | 25.3% | 74.7% | 0.4291 | 0.1595 |
 
 
-![Variance Decomposition](figures/variance_decomposition.png)
+![Variance Decomposition](figures/exp_sim/variance_decomposition.png)
 
 ---
 

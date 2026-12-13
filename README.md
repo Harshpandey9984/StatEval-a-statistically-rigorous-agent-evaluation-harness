@@ -14,7 +14,7 @@
 
 Most agent evaluations report a single pass rate from a single run (e.g., *"Agent A scored 80.5%"*). That single number hides two independent uncertainties—**which tasks were sampled** and **how reliably the agent behaves across runs**—and leads teams to ship changes that sit inside noise.
 
-![Agent Performance & Statistical Tiers](docs/results/figures/tier_dot_whisker.png)
+![Agent Performance & Statistical Tiers](docs/results/figures/exp_sim/tier_dot_whisker.png)
 
 ---
 

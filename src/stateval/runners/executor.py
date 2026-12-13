@@ -192,6 +192,11 @@ class ExperimentExecutor:
                             record.trace_path = self.store.write_trace(record.run_id, result.trace)
 
                 except Exception as exc:
+                    status_code = getattr(exc, "status_code", None)
+                    if status_code in (401, 403, 404):
+                        raise RuntimeError(
+                            f"Fatal API configuration error for agent={agent.id} model={agent.model}: {exc}"
+                        ) from exc
                     is_infra = is_transient_error(exc)
                     if is_infra:
                         infra_errors += 1

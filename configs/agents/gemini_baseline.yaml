@@ -1,6 +1,6 @@
 id: gemini-a0-baseline
 type: gemini_baseline
-model: gemini-2.5-flash
+model: gemini-3.5-flash-lite
 temperature: 0.0
 max_steps: 1
 self_correction: false

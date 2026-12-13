@@ -1,7 +1,0 @@
-agent_a,agent_b,mean_diff,diff_pct_pts,ci_low,ci_high,standardized_effect,n_pairs,raw_p,mcnemar_att1_p,holm_p,bh_p,significant_holm
-gemini-a0-baseline,gemini-a1-selfcorrect,0.0,0.0,0.0,0.0,0.0,37,1.0,1.0,1.0,1.0,False
-gemini-a0-baseline,gemini-a2-no-selfcorrect,0.0,0.0,0.0,0.0,0.0,37,1.0,1.0,1.0,1.0,False
-gemini-a0-baseline,gemini-a3-flash-lite,0.0,0.0,0.0,0.0,0.0,37,1.0,1.0,1.0,1.0,False
-gemini-a1-selfcorrect,gemini-a2-no-selfcorrect,0.0,0.0,0.0,0.0,0.0,37,1.0,1.0,1.0,1.0,False
-gemini-a1-selfcorrect,gemini-a3-flash-lite,0.0,0.0,0.0,0.0,0.0,37,1.0,1.0,1.0,1.0,False
-gemini-a2-no-selfcorrect,gemini-a3-flash-lite,0.0,0.0,0.0,0.0,0.0,37,1.0,1.0,1.0,1.0,False

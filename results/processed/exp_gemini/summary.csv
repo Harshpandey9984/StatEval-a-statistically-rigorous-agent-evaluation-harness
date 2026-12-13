@@ -1,5 +1,0 @@
-agent_id,model,mean_pass_rate,ci_low,ci_high,se,n_tasks,total_valid_runs,excluded_tasks,infra_errors,pass_at_5,pass_hat_5,mean_cost_usd,total_cost_usd,cost_per_success_usd,mean_steps,mean_latency_s,degenerate_ci,ci_note,is_pareto_optimal,tier
-gemini-a0-baseline,gemini-2.5-flash,0.0,0.0,0.020342242877617298,0.0,37,185,0,0,0.0,0.0,0.0,0.0,inf,0.0,0.0,True,Degenerate all-pass or all-fail outcome; fell back to pooled Wilson interval.,True,1
-gemini-a1-selfcorrect,gemini-2.5-flash,0.0,0.0,0.020342242877617298,0.0,37,185,0,0,0.0,0.0,0.0,0.0,inf,0.0,0.0,True,Degenerate all-pass or all-fail outcome; fell back to pooled Wilson interval.,True,1
-gemini-a2-no-selfcorrect,gemini-2.5-flash,0.0,0.0,0.020342242877617298,0.0,37,185,0,0,0.0,0.0,0.0,0.0,inf,0.0,0.0,True,Degenerate all-pass or all-fail outcome; fell back to pooled Wilson interval.,True,1
-gemini-a3-flash-lite,gemini-2.5-flash-lite,0.0,0.0,0.020342242877617298,0.0,37,185,0,0,0.0,0.0,0.0,0.0,inf,0.0,0.0,True,Degenerate all-pass or all-fail outcome; fell back to pooled Wilson interval.,True,1

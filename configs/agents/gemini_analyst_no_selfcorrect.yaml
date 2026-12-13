@@ -1,6 +1,6 @@
 id: gemini-a2-no-selfcorrect
 type: gemini_analyst
-model: gemini-2.5-flash
+model: gemini-3.5-flash
 temperature: 0.0
 max_steps: 10
 self_correction: false
