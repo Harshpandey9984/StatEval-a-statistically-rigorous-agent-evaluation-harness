@@ -1,0 +1,21 @@
+id: sales-forecast-06
+suite: data_analysis
+split: test
+category: forecast
+difficulty: medium
+question: What was the year-over-year percentage change (rounded to 2 decimals) in
+  total completed order count from 2024 to 2025?
+database: dbs/sales_v1.sqlite
+reference_sql: "SELECT ROUND(100.0 * (\n            SUM(CASE WHEN order_date LIKE\
+  \ '2025-%' THEN 1 ELSE 0 END) -\n            SUM(CASE WHEN order_date LIKE '2024-%'\
+  \ THEN 1 ELSE 0 END)\n        ) / SUM(CASE WHEN order_date LIKE '2024-%' THEN 1\
+  \ ELSE 0 END), 2)\n        FROM orders WHERE status = 'completed'"
+answer_type: numeric
+expected: 22.37
+tolerance: 0.05
+ordered: false
+timeout_s: 120
+tags:
+- forecast
+- yoy
+distractor_notes: ''

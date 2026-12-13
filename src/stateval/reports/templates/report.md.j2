@@ -1,0 +1,112 @@
+# StatEval Experiment Report: `{{ meta.experiment_id }}`
+
+**Suite:** {{ meta.n_tasks }} tasks × {{ meta.runs_per_task }} runs per agent ({{ meta.total_records }} total records; {{ meta.total_infra_errors }} infrastructure errors excluded)  
+**Bootstrap / Permutation Replicates:** B = {{ meta.n_boot }}, R = {{ meta.n_perm }}, α = {{ meta.alpha }} (Holm-Bonferroni FWER corrected)  
+**Models Recorded:** {{ meta.models | join(", ") }}
+
+> **Note on Uncertainty:** Single pass rates conflate task-sampling variance and run-to-run stochasticity. Every score below carries a task-level cluster bootstrap 95% confidence interval (`resample_runs={{ meta.resample_runs }}`).
+
+---
+
+## 1. Agent Summary & Statistical Tiers
+
+| Tier | Agent | Model | Pass Rate (95% CI) | pass@{{ meta.max_k }} | pass^{{ meta.max_k }} | Cost / Run | Cost / Success | Mean Steps | Mean Latency | Pareto |
+| :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+{% for row in summary -%}
+| **Tier {{ row.tier }}** | `{{ row.agent_id }}` | `{{ row.model }}` | **{{ "%.1f"|format(row.mean_pass_rate * 100) }}%** [{{ "%.1f"|format(row.ci_low * 100) }}, {{ "%.1f"|format(row.ci_high * 100) }}] | {{ "%.1f"|format(row["pass_at_" ~ meta.max_k] * 100) }}% | {{ "%.1f"|format(row["pass_hat_" ~ meta.max_k] * 100) }}% | ${{ "%.4f"|format(row.mean_cost_usd) }} | {% if row.cost_per_success_usd < 1000000 %}${{ "%.4f"|format(row.cost_per_success_usd) }}{% else %}∞{% endif %} | {{ "%.2f"|format(row.mean_steps) }} | {{ "%.2f"|format(row.mean_latency_s) }}s | {{ "★" if row.is_pareto_optimal else "—" }} |
+{% endfor %}
+
+![Tier Dot and Whisker Plot]({{ rel_fig_dir }}/tier_dot_whisker.png)
+
+---
+
+## 2. Pairwise Significance Matrix (Paired Sign-Flip + Holm Correction)
+
+| Agent A | Agent B | Diff (pp) | 95% Paired CI (pp) | Std. Effect ($d_z$) | Raw $p$ | Holm $p$ | BH $p$ | McNemar (Att. 1) $p$ | Significant (Holm) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+{% for row in pairwise -%}
+| `{{ row.agent_a }}` | `{{ row.agent_b }}` | {{ "%+.1f"|format(row.diff_pct_pts) }} | [{{ "%+.1f"|format(row.ci_low * 100) }}, {{ "%+.1f"|format(row.ci_high * 100) }}] | {{ "%+.2f"|format(row.standardized_effect) }} | {{ "%.4f"|format(row.raw_p) }} | {{ "%.4f"|format(row.holm_p) }} | {{ "%.4f"|format(row.bh_p) }} | {{ "%.4f"|format(row.mcnemar_att1_p) }} | {{ "**Yes**" if row.significant_holm else "No" }} |
+{% endfor %}
+
+---
+
+## 3. Tier Groupings
+
+{% for grp in meta.tiers -%}
+- **Tier {{ loop.index }}:** {{ grp | map('tojson') | join(', ') | replace('"', '`') }}
+{% endfor %}
+
+*Caveats:* Statistical ties are not transitive, and failing to reject the null ($p_{\text{Holm}} \ge {{ meta.alpha }}$) indicates insufficient evidence to separate agents on {{ meta.n_tasks }} tasks—not proof of equivalence.
+
+---
+
+## 4. Capability vs. Reliability (`pass@k` and `pass^k`)
+
+| Agent | k=1 (pass@1 / pass^1) | k={{ meta.max_k }} pass@{{ meta.max_k }} | k={{ meta.max_k }} pass^{{ meta.max_k }} | Reliability Gap |
+| :--- | :---: | :---: | :---: | :---: |
+{% for row in summary -%}
+| `{{ row.agent_id }}` | {{ "%.1f"|format(row.mean_pass_rate * 100) }}% | {{ "%.1f"|format(row["pass_at_" ~ meta.max_k] * 100) }}% | {{ "%.1f"|format(row["pass_hat_" ~ meta.max_k] * 100) }}% | {{ "%.1f"|format((row["pass_at_" ~ meta.max_k] - row["pass_hat_" ~ meta.max_k]) * 100) }} pp |
+{% endfor %}
+
+![pass@k vs pass^k curves]({{ rel_fig_dir }}/passk_curves.png)
+
+---
+
+## 5. Power & Task-Budget Curve
+
+{% if meta.sample_size_estimate -%}
+Comparing `{{ meta.sample_size_estimate.agent_a }}` vs. `{{ meta.sample_size_estimate.agent_b }}`:
+- Observed paired difference $|\Delta| = {{ "%.1f"|format(meta.sample_size_estimate.observed_delta * 100) }}$ pp, paired SD $\sigma_d = {{ "%.3f"|format(meta.sample_size_estimate.sigma_d) }}$
+- Classical 80% power sample size for $\Delta = 10$ pp: **{{ meta.sample_size_estimate.n_for_10pt_80power }} tasks** (for $\Delta = 15$ pp: **{{ meta.sample_size_estimate.n_for_15pt_80power }} tasks**)
+{% endif %}
+
+![Task-Budget Curve]({{ rel_fig_dir }}/budget_curve.png)
+
+*Limitation:* Finite-pool subsampling without replacement overstates stability as $m$ approaches $N = {{ meta.n_tasks }}$.
+
+---
+
+## 6. Exploratory Category Breakdown
+
+![Category Breakdown Heatmap]({{ rel_fig_dir }}/category_heatmap.png)
+
+*(Exploratory only; not multiplicity-adjusted.)*
+
+---
+
+## 7. Cost vs. Accuracy Pareto Frontier
+
+![Cost vs Accuracy Pareto]({{ rel_fig_dir }}/cost_vs_accuracy.png)
+
+---
+
+## 8. Variance Decomposition (Task Identity vs. Run Noise)
+
+| Agent | Task Share (ICC) | Run Noise Share (1 - ICC) | MS Between | MS Within |
+| :--- | :---: | :---: | :---: | :---: |
+{% for v in variance -%}
+| `{{ v.agent_id }}` | {{ "%.1f"|format(v.task_share * 100) }}% | {{ "%.1f"|format(v.run_share * 100) }}% | {{ "%.4f"|format(v.ms_between) }} | {{ "%.4f"|format(v.ms_within) }} |
+{% endfor %}
+
+![Variance Decomposition]({{ rel_fig_dir }}/variance_decomposition.png)
+
+---
+
+## 9. Verifier Audit
+
+{% if meta.audit and meta.audit.reviewed_count > 0 -%}
+- **Human Review Sample:** {{ meta.audit.reviewed_count }} verdicts reviewed
+- **Observed Disagreements:** {{ meta.audit.errors }} (false passes: {{ meta.audit.false_passes }}, false fails: {{ meta.audit.false_fails }})
+- **Estimated Verifier Error Rate:** **{{ "%.2f"|format(meta.audit.error_rate * 100) }}%** (95% Wilson CI: [{{ "%.2f"|format(meta.audit.ci_low * 100) }}%, {{ "%.2f"|format(meta.audit.ci_high * 100) }}%])
+{% else -%}
+- No human review audit CSV attached to this report yet. Run `stateval audit --results <raw_dir> --sample 0.1` to generate the review sheet, then pass `--audit` to `stateval analyze`.
+{% endif %}
+
+---
+
+## 10. Limitations & Threats to Validity
+
+1. **Suite Scope:** Results measure performance on this specific {{ meta.n_tasks }}-task SQLite sales analysis suite and cannot be generalized as a universal leaderboard ranking.
+2. **Binary Scoring:** Deterministic pass/fail verification ignores partial progress and reasoning quality beyond final output correctness.
+3. **Simulated vs. Live LLM Runs:** Where `MockAgent` configurations are used, results validate the statistical and operational pipeline under known ground-truth parameters rather than live model API behavior.
+4. **Finite-Population Subsampling:** The task-budget curve draws from a fixed pool of $N={{ meta.n_tasks }}$ tasks, understating variance near $m \approx N$.

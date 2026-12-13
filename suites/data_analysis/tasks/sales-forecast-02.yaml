@@ -1,0 +1,22 @@
+id: sales-forecast-02
+suite: data_analysis
+split: dev
+category: forecast
+difficulty: medium
+question: What was the quarter-over-quarter percentage growth rate (rounded to 2 decimals,
+  e.g. 5.25 for 5.25%) in completed net_amount from 2025-Q3 to 2025-Q4?
+database: dbs/sales_v1.sqlite
+reference_sql: "SELECT ROUND(100.0 * (\n            SUM(CASE WHEN order_date BETWEEN\
+  \ '2025-10-01' AND '2025-12-31' THEN net_amount ELSE 0 END) -\n            SUM(CASE\
+  \ WHEN order_date BETWEEN '2025-07-01' AND '2025-09-30' THEN net_amount ELSE 0 END)\n\
+  \        ) / SUM(CASE WHEN order_date BETWEEN '2025-07-01' AND '2025-09-30' THEN\
+  \ net_amount ELSE 0 END), 2)\n        FROM orders WHERE status = 'completed'"
+answer_type: numeric
+expected: 10.3
+tolerance: 0.05
+ordered: false
+timeout_s: 120
+tags:
+- forecast
+- qoq
+distractor_notes: ''

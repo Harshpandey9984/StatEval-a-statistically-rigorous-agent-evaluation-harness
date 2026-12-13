@@ -1,0 +1,20 @@
+id: sales-join-08
+suite: data_analysis
+split: test
+category: join
+difficulty: medium
+question: How many completed orders in 2024 had a unit_price strictly higher than
+  the product's list_price?
+database: dbs/sales_v1.sqlite
+reference_sql: "SELECT COUNT(*)\n        FROM orders o\n        JOIN products p ON\
+  \ o.product_id = p.product_id\n        WHERE o.status = 'completed'\n          AND\
+  \ o.order_date LIKE '2024-%'\n          AND o.unit_price > p.list_price"
+answer_type: numeric
+expected: 216.0
+tolerance: 0.0
+ordered: false
+timeout_s: 120
+tags:
+- join
+- price-check
+distractor_notes: ''

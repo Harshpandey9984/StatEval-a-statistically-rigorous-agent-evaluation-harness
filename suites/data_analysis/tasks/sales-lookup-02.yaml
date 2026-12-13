@@ -1,0 +1,17 @@
+id: sales-lookup-02
+suite: data_analysis
+split: dev
+category: lookup
+difficulty: easy
+question: What is the list price (in USD) of the product with SKU 'SEC-203'?
+database: dbs/sales_v1.sqlite
+reference_sql: SELECT list_price FROM products WHERE sku = 'SEC-203'
+answer_type: numeric
+expected: 1900.0
+tolerance: 0.01
+ordered: false
+timeout_s: 120
+tags:
+- lookup
+- products
+distractor_notes: list_price (1900.0) vs unit_cost (520.0).

@@ -1,0 +1,19 @@
+id: sales-agg-02
+suite: data_analysis
+split: dev
+category: aggregation
+difficulty: medium
+question: What was the total net_amount (in USD, rounded to 2 decimals) of completed
+  orders placed in Q3 2025 (2025-07-01 through 2025-09-30)?
+database: dbs/sales_v1.sqlite
+reference_sql: SELECT ROUND(SUM(net_amount), 2) FROM orders WHERE status = 'completed'
+  AND order_date BETWEEN '2025-07-01' AND '2025-09-30'
+answer_type: numeric
+expected: 1522761.24
+tolerance: 0.05
+ordered: false
+timeout_s: 120
+tags:
+- aggregation
+- date-filter
+distractor_notes: gross_amount vs net_amount; forgetting status='completed'.

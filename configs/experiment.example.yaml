@@ -1,0 +1,17 @@
+# Live LLM Experiment Configuration (requires ANTHROPIC_API_KEY in .env or environment)
+experiment_id: exp_live
+suite: suites/data_analysis
+split: test
+runs_per_task: 5
+seed: 20260101
+concurrency: 6
+budget_usd: 50.0
+max_retries: 3
+pricing_file: configs/pricing.yaml
+output_dir: results/raw
+save_traces: true
+agents:
+  - configs/agents/baseline.yaml
+  - configs/agents/langgraph_selfcorrect.yaml
+  - configs/agents/langgraph_no_selfcorrect.yaml
+  - configs/agents/langgraph_small_model.yaml

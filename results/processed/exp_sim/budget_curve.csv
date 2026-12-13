@@ -1,0 +1,9 @@
+m,sig_rate,sign_agreement,n_rep,n_full,agent_a,agent_b
+5,0.02,1.0,400,37,sim-a1-selfcorrect,sim-a0-baseline
+10,1.0,1.0,400,37,sim-a1-selfcorrect,sim-a0-baseline
+15,1.0,1.0,400,37,sim-a1-selfcorrect,sim-a0-baseline
+20,1.0,1.0,400,37,sim-a1-selfcorrect,sim-a0-baseline
+25,1.0,1.0,400,37,sim-a1-selfcorrect,sim-a0-baseline
+30,1.0,1.0,400,37,sim-a1-selfcorrect,sim-a0-baseline
+35,1.0,1.0,400,37,sim-a1-selfcorrect,sim-a0-baseline
+37,1.0,1.0,400,37,sim-a1-selfcorrect,sim-a0-baseline

@@ -1,0 +1,7 @@
+id: langgraph-selfcorrect
+type: langgraph
+model: claude-sonnet-4-20250514
+temperature: 0.0
+max_steps: 10
+self_correction: true
+system_prompt_file: ../../prompts/analyst_v1.txt

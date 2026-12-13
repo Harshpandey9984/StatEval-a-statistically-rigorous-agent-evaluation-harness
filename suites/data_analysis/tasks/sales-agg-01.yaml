@@ -1,0 +1,17 @@
+id: sales-agg-01
+suite: data_analysis
+split: dev
+category: aggregation
+difficulty: easy
+question: How many orders have status 'completed' across the entire dataset?
+database: dbs/sales_v1.sqlite
+reference_sql: SELECT COUNT(*) FROM orders WHERE status = 'completed'
+answer_type: numeric
+expected: 2595.0
+tolerance: 0.0
+ordered: false
+timeout_s: 120
+tags:
+- aggregation
+- count
+distractor_notes: ''

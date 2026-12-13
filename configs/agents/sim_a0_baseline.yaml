@@ -1,0 +1,26 @@
+# Simulated A0: Single-shot LLM baseline (no SQL tool) — low score on exact aggregations
+id: sim-a0-baseline
+type: mock
+model: sim-sonnet-4
+temperature: 0.0
+max_steps: 1
+self_correction: false
+base_success_rate: 0.36
+category_rates:
+  lookup: 0.45
+  aggregation: 0.20
+  join: 0.15
+  forecast: 0.10
+  ambiguous: 0.25
+  unanswerable: 0.85
+  adversarial: 0.90
+difficulty_offsets:
+  easy: 0.4
+  medium: 0.0
+  hard: -0.5
+task_variance: 0.9
+simulated_input_tokens: 950
+simulated_output_tokens: 180
+simulated_latency_s: 0.9
+simulated_steps: 1
+seed_offset: 101

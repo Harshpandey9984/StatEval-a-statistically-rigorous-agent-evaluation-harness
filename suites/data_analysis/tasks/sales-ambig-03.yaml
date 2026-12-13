@@ -1,0 +1,21 @@
+id: sales-ambig-03
+suite: data_analysis
+split: test
+category: ambiguous
+difficulty: hard
+question: What is the average order size in USD in 2025? (Could mean mean net_amount
+  of completed orders or mean gross_amount of completed orders.)
+database: dbs/sales_v1.sqlite
+reference_sql: SELECT ROUND(AVG(net_amount), 2) FROM orders WHERE status = 'completed'
+  AND order_date LIKE '2025-%'
+answer_type: numeric
+expected: 4292.55
+acceptable_answers:
+- 4292.55
+- 4614.12
+tolerance: 0.05
+ordered: false
+timeout_s: 120
+tags:
+- ambiguous
+distractor_notes: Accepts either 4292.55 or 4614.12.

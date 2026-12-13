@@ -1,0 +1,26 @@
+# Simulated A1: LangGraph SQL Analyst with self-correction (primary system)
+id: sim-a1-selfcorrect
+type: mock
+model: sim-sonnet-4
+temperature: 0.0
+max_steps: 10
+self_correction: true
+base_success_rate: 0.80
+category_rates:
+  lookup: 0.94
+  aggregation: 0.84
+  join: 0.80
+  forecast: 0.68
+  ambiguous: 0.78
+  unanswerable: 0.88
+  adversarial: 0.95
+difficulty_offsets:
+  easy: 0.6
+  medium: 0.0
+  hard: -0.55
+task_variance: 1.0
+simulated_input_tokens: 4800
+simulated_output_tokens: 420
+simulated_latency_s: 2.6
+simulated_steps: 4
+seed_offset: 202

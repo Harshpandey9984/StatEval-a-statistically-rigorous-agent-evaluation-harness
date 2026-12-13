@@ -1,0 +1,19 @@
+id: sales-agg-03
+suite: data_analysis
+split: dev
+category: aggregation
+difficulty: medium
+question: What is the average discount percentage (as a decimal like 0.085, rounded
+  to 4 decimals) on completed direct-channel orders?
+database: dbs/sales_v1.sqlite
+reference_sql: SELECT ROUND(AVG(discount_pct), 4) FROM orders WHERE status = 'completed'
+  AND sales_channel = 'direct'
+answer_type: numeric
+expected: 0.0663
+tolerance: 0.001
+ordered: false
+timeout_s: 120
+tags:
+- aggregation
+- average
+distractor_notes: ''

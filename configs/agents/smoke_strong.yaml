@@ -1,0 +1,8 @@
+id: smoke-strong
+type: mock
+model: mock-free
+base_success_rate: 0.80
+task_variance: 0.8
+simulated_latency_s: 0.01
+simulated_steps: 3
+seed_offset: 11

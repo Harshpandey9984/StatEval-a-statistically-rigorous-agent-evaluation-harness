@@ -1,0 +1,25 @@
+id: sales-forecast-03
+suite: data_analysis
+split: test
+category: forecast
+difficulty: hard
+question: Using OLS linear regression over the 8 quarters 2024-Q1..2025-Q4, what is
+  the OLS linear slope (USD increase per quarter, rounded to 2 decimals) of completed
+  net_amount?
+database: dbs/sales_v1.sqlite
+reference_sql: "WITH q AS (\n            SELECT\n                (CAST(strftime('%Y',\
+  \ order_date) AS INT) - 2024) * 4 +\n                ((CAST(strftime('%m', order_date)\
+  \ AS INT) - 1) / 3) AS t,\n                SUM(net_amount) AS y\n            FROM\
+  \ orders\n            WHERE status = 'completed'\n            GROUP BY t\n     \
+  \   ),\n        stats AS (SELECT AVG(t) AS t_bar, AVG(y) AS y_bar FROM q)\n    \
+  \    SELECT ROUND(SUM((q.t - s.t_bar) * (q.y - s.y_bar)) / SUM((q.t - s.t_bar) *\
+  \ (q.t - s.t_bar)), 2)\n        FROM q CROSS JOIN stats s"
+answer_type: numeric
+expected: 57154.7
+tolerance: 1.0
+ordered: false
+timeout_s: 120
+tags:
+- forecast
+- ols
+distractor_notes: ''

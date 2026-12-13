@@ -1,0 +1,26 @@
+id: sales-rank-05
+suite: data_analysis
+split: test
+category: join
+difficulty: hard
+question: List the customer_ids of the top 5 Enterprise customers by total completed
+  net_amount across all years (ordered highest to lowest).
+database: dbs/sales_v1.sqlite
+reference_sql: "SELECT c.customer_id\n        FROM orders o\n        JOIN customers\
+  \ c ON o.customer_id = c.customer_id\n        WHERE o.status = 'completed' AND c.segment\
+  \ = 'Enterprise'\n        GROUP BY c.customer_id\n        ORDER BY SUM(o.net_amount)\
+  \ DESC\n        LIMIT 5"
+answer_type: ordered_set
+expected:
+- 153
+- 28
+- 155
+- 101
+- 190
+tolerance: 0.01
+ordered: true
+timeout_s: 120
+tags:
+- ranking
+- customers
+distractor_notes: ''

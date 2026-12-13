@@ -1,0 +1,27 @@
+id: sales-forecast-01
+suite: data_analysis
+split: dev
+category: forecast
+difficulty: hard
+question: Using ordinary least squares linear regression across the 8 quarters from
+  2024-Q1 (t=0) to 2025-Q4 (t=7), what is the forecasted total completed net_amount
+  (in USD, rounded to 2 decimals) for 2026-Q1 (t=8)?
+database: dbs/sales_v1.sqlite
+reference_sql: "WITH q AS (\n            SELECT\n                (CAST(strftime('%Y',\
+  \ order_date) AS INT) - 2024) * 4 +\n                ((CAST(strftime('%m', order_date)\
+  \ AS INT) - 1) / 3) AS t,\n                SUM(net_amount) AS y\n            FROM\
+  \ orders\n            WHERE status = 'completed' \n            GROUP BY t\n    \
+  \    ),\n        stats AS (\n            SELECT COUNT(*) AS n, AVG(t) AS t_bar,\
+  \ AVG(y) AS y_bar FROM q\n        )\n        SELECT ROUND(\n            (SELECT\
+  \ y_bar FROM stats) +\n            (SUM((q.t - s.t_bar) * (q.y - s.y_bar)) / SUM((q.t\
+  \ - s.t_bar) * (q.t - s.t_bar))) *\n            (8.0 - (SELECT t_bar FROM stats)),\n\
+  \            2\n        )\n        FROM q CROSS JOIN stats s"
+answer_type: numeric
+expected: 1676339.36
+tolerance: 1.0
+ordered: false
+timeout_s: 120
+tags:
+- forecast
+- ols
+distractor_notes: ''

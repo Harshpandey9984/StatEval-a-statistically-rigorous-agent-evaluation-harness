@@ -1,0 +1,7 @@
+id: baseline-no-tools
+type: baseline_llm
+model: claude-sonnet-4-20250514
+temperature: 0.0
+max_steps: 1
+self_correction: false
+system_prompt_file: ../../prompts/baseline_v1.txt

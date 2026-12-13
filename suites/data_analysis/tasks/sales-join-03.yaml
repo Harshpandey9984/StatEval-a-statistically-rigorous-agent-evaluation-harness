@@ -1,0 +1,20 @@
+id: sales-join-03
+suite: data_analysis
+split: test
+category: join
+difficulty: medium
+question: How many completed orders were placed by Canadian customers (country = 'Canada')
+  across all years?
+database: dbs/sales_v1.sqlite
+reference_sql: "SELECT COUNT(*)\n        FROM orders o\n        JOIN customers c ON\
+  \ o.customer_id = c.customer_id\n        JOIN regions r ON c.region_id = r.region_id\n\
+  \        WHERE o.status = 'completed' AND r.country = 'Canada'"
+answer_type: numeric
+expected: 363.0
+tolerance: 0.0
+ordered: false
+timeout_s: 120
+tags:
+- join
+- country
+distractor_notes: ''

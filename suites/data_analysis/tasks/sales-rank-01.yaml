@@ -1,0 +1,22 @@
+id: sales-rank-01
+suite: data_analysis
+split: dev
+category: aggregation
+difficulty: easy
+question: List the 3 sales channels ordered from highest to lowest total completed
+  net_amount across all years.
+database: dbs/sales_v1.sqlite
+reference_sql: SELECT sales_channel FROM orders WHERE status = 'completed' GROUP BY
+  sales_channel ORDER BY SUM(net_amount) DESC
+answer_type: ordered_set
+expected:
+- direct
+- self_serve
+- partner
+tolerance: 0.01
+ordered: true
+timeout_s: 120
+tags:
+- ranking
+- group-by
+distractor_notes: ''

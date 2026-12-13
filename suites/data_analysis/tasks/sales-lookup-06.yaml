@@ -1,0 +1,18 @@
+id: sales-lookup-06
+suite: data_analysis
+split: test
+category: lookup
+difficulty: medium
+question: How many products were launched in the year 2024?
+database: dbs/sales_v1.sqlite
+reference_sql: SELECT COUNT(*) FROM products WHERE launch_date >= '2024-01-01' AND
+  launch_date <= '2024-12-31'
+answer_type: numeric
+expected: 12.0
+tolerance: 0.0
+ordered: false
+timeout_s: 120
+tags:
+- lookup
+- date-filter
+distractor_notes: ''

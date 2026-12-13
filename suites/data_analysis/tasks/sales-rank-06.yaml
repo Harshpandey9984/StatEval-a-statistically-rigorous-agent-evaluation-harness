@@ -1,0 +1,22 @@
+id: sales-rank-06
+suite: data_analysis
+split: test
+category: join
+difficulty: hard
+question: Which 2 products (by SKU) had the highest number of returned orders across
+  all years (ordered highest to lowest; break ties by SKU ascending)?
+database: dbs/sales_v1.sqlite
+reference_sql: "SELECT p.sku\n        FROM orders o\n        JOIN products p ON o.product_id\
+  \ = p.product_id\n        WHERE o.status = 'returned'\n        GROUP BY p.sku\n\
+  \        ORDER BY COUNT(*) DESC, p.sku ASC\n        LIMIT 2"
+answer_type: ordered_set
+expected:
+- ANL-104
+- INF-306
+tolerance: 0.01
+ordered: true
+timeout_s: 120
+tags:
+- ranking
+- returns
+distractor_notes: ''

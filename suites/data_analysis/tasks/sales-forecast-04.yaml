@@ -1,0 +1,29 @@
+id: sales-forecast-04
+suite: data_analysis
+split: test
+category: forecast
+difficulty: hard
+question: Using OLS linear regression over the 8 quarters 2024-Q1..2025-Q4 for completed
+  Analytics-category orders only, what is the forecasted net_amount (rounded to 2
+  decimals) for 2026-Q1?
+database: dbs/sales_v1.sqlite
+reference_sql: "WITH q AS (\n            SELECT\n                (CAST(strftime('%Y',\
+  \ o.order_date) AS INT) - 2024) * 4 +\n                ((CAST(strftime('%m', o.order_date)\
+  \ AS INT) - 1) / 3) AS t,\n                SUM(o.net_amount) AS y\n            FROM\
+  \ orders o\n            JOIN products p ON o.product_id = p.product_id\n       \
+  \     WHERE o.status = 'completed' AND p.category = 'Analytics'\n            GROUP\
+  \ BY t\n        ),\n        stats AS (SELECT AVG(t) AS t_bar, AVG(y) AS y_bar FROM\
+  \ q)\n        SELECT ROUND(\n            (SELECT y_bar FROM stats) +\n         \
+  \   (SUM((q.t - s.t_bar) * (q.y - s.y_bar)) / SUM((q.t - s.t_bar) * (q.t - s.t_bar)))\
+  \ *\n            (8.0 - (SELECT t_bar FROM stats)),\n            2\n        )\n\
+  \        FROM q CROSS JOIN stats s"
+answer_type: numeric
+expected: 345503.13
+tolerance: 1.0
+ordered: false
+timeout_s: 120
+tags:
+- forecast
+- ols
+- join
+distractor_notes: ''

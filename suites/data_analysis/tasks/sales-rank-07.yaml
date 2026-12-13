@@ -1,0 +1,21 @@
+id: sales-rank-07
+suite: data_analysis
+split: test
+category: join
+difficulty: medium
+question: Return the set of customer segments that averaged more than 5 units per
+  completed order.
+database: dbs/sales_v1.sqlite
+reference_sql: "SELECT c.segment\n        FROM orders o\n        JOIN customers c\
+  \ ON o.customer_id = c.customer_id\n        WHERE o.status = 'completed'\n     \
+  \   GROUP BY c.segment\n        HAVING AVG(o.quantity) > 5.0"
+answer_type: set
+expected:
+- Enterprise
+tolerance: 0.01
+ordered: false
+timeout_s: 120
+tags:
+- ranking
+- having
+distractor_notes: ''

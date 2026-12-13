@@ -1,0 +1,11 @@
+# Limitations & Threats to Validity
+
+Honest scope is central to StatEval's design. Keep the following limitations in mind when interpreting any report:
+
+1. **Not a Universal Benchmark or Frontier Leaderboard:** StatEval is a measurement harness. Results describe performance on a specific task suite, database schema, and set of agent prompts/models—not general agent intelligence.
+2. **Single-Domain Task Suite (v0.1.0):** The primary 52-task `data_analysis` suite tests read-only SQLite analytics (`sales_v1.sqlite`). While a Phase 2 `code_fix` Harbor-style Docker sandbox scaffold is included, broader multi-domain generalization requires additional suites.
+3. **Binary Pass/Fail Scoring:** Deterministic verifiers classify each run as `passed=True` or `passed=False`. Binary verdicts avoid LLM-as-judge noise, but collapse near-misses, partial reasoning credit, and efficiency differences into a single bit (mitigated partially by reporting step counts, latency, and cost).
+4. **Finite-Population Subsampling in the Budget Curve:** Subsampling $m$ tasks without replacement from a fixed pool of $N$ tasks converges mechanically toward 100% agreement as $m \to N$. Treat the budget curve as a lower bound on future task requirements, and consult `classical_sample_size` for out-of-sample planning.
+5. **Non-Transitivity of Statistical Tiers:** Agent A tying with B and B tying with C under Holm-Bonferroni does not imply A ties with C. Likewise, failing to reject the null ($p_{\text{Holm}} \ge 0.05$) reflects sample-size limits rather than equivalence.
+6. **Simulated Benchmark (`exp_sim`) vs. Live API Runs:** The committed `results/raw/exp_sim` dataset runs the full executor, deterministic verifiers, JSONL store, and statistical pipeline with calibrated `MockAgent` adapters (zero API cost). Live model behavior, prompt sensitivity, and real API latency/drift require supplying `ANTHROPIC_API_KEY` and running `configs/experiment.example.yaml`.
+7. **API Non-Determinism & Model Drift:** Hosted models can change silently under the same alias and remain non-deterministic at `temperature=0.0`. Every `RunRecord` pins exact model IDs, prompt SHA-256 hashes, timestamps, and git commit SHAs, and interleaves agents to mitigate temporal drift.

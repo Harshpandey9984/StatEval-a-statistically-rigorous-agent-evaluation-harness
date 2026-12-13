@@ -1,0 +1,20 @@
+id: sales-join-05
+suite: data_analysis
+split: test
+category: join
+difficulty: medium
+question: What is the total completed net_amount (rounded to 2 decimals) generated
+  by inactive customers (is_active = 0)?
+database: dbs/sales_v1.sqlite
+reference_sql: "SELECT ROUND(SUM(o.net_amount), 2)\n        FROM orders o\n      \
+  \  JOIN customers c ON o.customer_id = c.customer_id\n        WHERE o.status = 'completed'\
+  \ AND c.is_active = 0"
+answer_type: numeric
+expected: 805502.26
+tolerance: 0.05
+ordered: false
+timeout_s: 120
+tags:
+- join
+- customers
+distractor_notes: ''

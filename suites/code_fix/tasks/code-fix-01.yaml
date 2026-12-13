@@ -1,0 +1,12 @@
+id: code-fix-01
+suite: code_fix
+split: test
+category: code_fix
+difficulty: easy
+question: "Fix the off-by-one bug in moving_average(values, window) in calc.py so all valid trailing windows are included."
+answer_type: pytest
+workspace_path: workspaces/calc_bug
+hidden_test_path: hidden_tests/test_calc_hidden.py
+docker_image: python:3.12-slim
+timeout_s: 120
+tags: [code_fix, off-by-one, sandbox]

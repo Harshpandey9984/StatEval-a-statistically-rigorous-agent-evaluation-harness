@@ -1,0 +1,22 @@
+id: sales-ambig-04
+suite: data_analysis
+split: test
+category: ambiguous
+difficulty: hard
+question: How many active customers do we have in the South region? (Could mean all
+  is_active=1 customers in South, or active South customers who placed a completed
+  order in Q4 2025.)
+database: dbs/sales_v1.sqlite
+reference_sql: "SELECT COUNT(*) FROM customers c\n            JOIN regions r ON c.region_id\
+  \ = r.region_id\n            WHERE r.region_name = 'South' AND c.is_active = 1"
+answer_type: numeric
+expected: 33.0
+acceptable_answers:
+- 33.0
+- 28.0
+tolerance: 0.05
+ordered: false
+timeout_s: 120
+tags:
+- ambiguous
+distractor_notes: Accepts either 33.0 or 28.0.

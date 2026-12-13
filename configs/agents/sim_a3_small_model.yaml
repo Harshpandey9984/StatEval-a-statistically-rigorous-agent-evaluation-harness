@@ -1,0 +1,26 @@
+# Simulated A3: Smaller/cheaper model variant (cost vs accuracy Pareto frontier)
+id: sim-a3-small-model
+type: mock
+model: sim-haiku-3-5
+temperature: 0.0
+max_steps: 10
+self_correction: true
+base_success_rate: 0.68
+category_rates:
+  lookup: 0.88
+  aggregation: 0.72
+  join: 0.64
+  forecast: 0.48
+  ambiguous: 0.65
+  unanswerable: 0.82
+  adversarial: 0.90
+difficulty_offsets:
+  easy: 0.5
+  medium: 0.0
+  hard: -0.65
+task_variance: 1.0
+simulated_input_tokens: 4400
+simulated_output_tokens: 380
+simulated_latency_s: 1.3
+simulated_steps: 4
+seed_offset: 404

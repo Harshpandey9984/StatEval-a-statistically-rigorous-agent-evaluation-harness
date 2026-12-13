@@ -1,0 +1,7 @@
+id: langgraph-small-model
+type: langgraph
+model: claude-3-5-haiku-20241022
+temperature: 0.0
+max_steps: 10
+self_correction: true
+system_prompt_file: ../../prompts/analyst_v1.txt

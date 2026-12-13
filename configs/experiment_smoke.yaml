@@ -1,0 +1,15 @@
+# Fast zero-cost CI smoke run
+experiment_id: raw
+suite: suites/data_analysis
+split: dev
+runs_per_task: 3
+seed: 20260101
+concurrency: 6
+budget_usd: 5.0
+max_retries: 1
+pricing_file: configs/pricing.yaml
+output_dir: results/smoke
+save_traces: false
+agents:
+  - configs/agents/smoke_strong.yaml
+  - configs/agents/smoke_weak.yaml

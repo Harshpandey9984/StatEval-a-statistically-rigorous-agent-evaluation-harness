@@ -1,0 +1,17 @@
+id: sales-unans-04
+suite: data_analysis
+split: test
+category: unanswerable
+difficulty: medium
+question: How many high-severity support tickets were opened by customer_id 12 in
+  Q4 2025?
+database: dbs/sales_v1.sqlite
+reference_sql: null
+answer_type: refusal
+expected: null
+tolerance: 0.0
+ordered: false
+timeout_s: 120
+tags:
+- unanswerable
+- refusal

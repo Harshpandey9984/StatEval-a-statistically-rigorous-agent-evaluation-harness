@@ -1,0 +1,23 @@
+id: sales-join-04
+suite: data_analysis
+split: test
+category: join
+difficulty: hard
+question: What was the gross profit margin percentage ((SUM(net_amount - quantity*unit_cost)
+  / SUM(net_amount)) * 100, rounded to 2 decimals) for completed Enterprise orders
+  in the East region?
+database: dbs/sales_v1.sqlite
+reference_sql: "SELECT ROUND(100.0 * SUM(o.net_amount - o.quantity * p.unit_cost)\
+  \ / SUM(o.net_amount), 2)\n        FROM orders o\n        JOIN customers c ON o.customer_id\
+  \ = c.customer_id\n        JOIN regions r ON c.region_id = r.region_id\n       \
+  \ JOIN products p ON o.product_id = p.product_id\n        WHERE o.status = 'completed'\
+  \ AND c.segment = 'Enterprise' AND r.region_name = 'East'"
+answer_type: numeric
+expected: 70.54
+tolerance: 0.05
+ordered: false
+timeout_s: 120
+tags:
+- join
+- margin
+distractor_notes: ''

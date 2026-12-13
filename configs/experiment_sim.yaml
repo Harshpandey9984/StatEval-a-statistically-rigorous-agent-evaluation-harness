@@ -1,0 +1,17 @@
+# Calibrated Simulated Benchmark Experiment (zero API cost; exercises full pipeline)
+experiment_id: exp_sim
+suite: suites/data_analysis
+split: test
+runs_per_task: 5
+seed: 20260101
+concurrency: 8
+budget_usd: 50.0
+max_retries: 3
+pricing_file: configs/pricing.yaml
+output_dir: results/raw
+save_traces: false
+agents:
+  - configs/agents/sim_a0_baseline.yaml
+  - configs/agents/sim_a1_selfcorrect.yaml
+  - configs/agents/sim_a2_no_selfcorrect.yaml
+  - configs/agents/sim_a3_small_model.yaml

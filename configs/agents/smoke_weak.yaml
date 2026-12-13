@@ -1,0 +1,8 @@
+id: smoke-weak
+type: mock
+model: mock-free
+base_success_rate: 0.45
+task_variance: 0.8
+simulated_latency_s: 0.01
+simulated_steps: 2
+seed_offset: 22

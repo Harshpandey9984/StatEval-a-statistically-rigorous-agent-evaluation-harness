@@ -1,0 +1,21 @@
+id: sales-join-01
+suite: data_analysis
+split: dev
+category: join
+difficulty: medium
+question: What was the total completed net_amount (in USD, rounded to 2 decimals)
+  for the West region in Q3 2025?
+database: dbs/sales_v1.sqlite
+reference_sql: "SELECT ROUND(SUM(o.net_amount), 2)\n        FROM orders o\n      \
+  \  JOIN customers c ON o.customer_id = c.customer_id\n        JOIN regions r ON\
+  \ c.region_id = r.region_id\n        WHERE o.status = 'completed'\n          AND\
+  \ r.region_name = 'West'\n          AND o.order_date BETWEEN '2025-07-01' AND '2025-09-30'"
+answer_type: numeric
+expected: 356743.52
+tolerance: 0.05
+ordered: false
+timeout_s: 120
+tags:
+- join
+- date-filter
+distractor_notes: ''

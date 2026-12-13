@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StatEval Report — exp_sim</title>
+  <style>
+    :root { --bg: #ffffff; --fg: #1f2937; --muted: #6b7280; --border: #e5e7eb; --accent: #0072B2; --card: #f9fafb; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 1100px; margin: 2rem auto; padding: 0 1.25rem; color: var(--fg); line-height: 1.6; }
+    h1, h2 { border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; margin-top: 2rem; }
+    .meta-box { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.92rem; }
+    th, td { border: 1px solid var(--border); padding: 0.5rem 0.65rem; text-align: left; }
+    th { background: var(--card); font-weight: 600; }
+    code { background: #f3f4f6; padding: 0.15rem 0.35rem; border-radius: 4px; font-size: 0.88em; }
+    img { max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; margin: 0.75rem 0; }
+    .badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: #e0f2fe; color: #0369a1; }
+  </style>
+</head>
+<body>
+  <h1>StatEval Experiment Report: <code>exp_sim</code></h1>
+  <div class="meta-box">
+    <strong>Suite:</strong> 37 tasks &times; 5 runs/agent (740 records; 0 infra errors excluded)<br />
+    <strong>Inference:</strong> Cluster bootstrap B=10000, Sign-flip permutations R=10000, &alpha;=0.05 (Holm-Bonferroni FWER)<br />
+    <strong>Models:</strong> sim-haiku-3-5, sim-sonnet-4
+  </div>
+
+  <h2>1. Agent Summary &amp; Statistical Tiers</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Tier</th><th>Agent</th><th>Model</th><th>Pass Rate (95% CI)</th>
+        <th>pass@5</th><th>pass^5</th>
+        <th>Cost / Run</th><th>Cost / Success</th><th>Steps</th><th>Latency</th><th>Pareto</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+      <tr>
+        <td><span class="badge">Tier 1</span></td>
+        <td><code>sim-a1-selfcorrect</code></td>
+        <td><code>sim-sonnet-4</code></td>
+        <td><strong>80.5%</strong> [72.4, 88.1]</td>
+        <td>100.0%</td>
+        <td>51.4%</td>
+        <td>$0.0205</td>
+        <td>$0.0254</td>
+        <td>4.19</td>
+        <td>2.60s</td>
+        <td>&#9733;</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge">Tier 1</span></td>
+        <td><code>sim-a2-no-selfcorrect</code></td>
+        <td><code>sim-sonnet-4</code></td>
+        <td><strong>78.9%</strong> [70.3, 86.5]</td>
+        <td>97.3%</td>
+        <td>43.2%</td>
+        <td>$0.0148</td>
+        <td>$0.0188</td>
+        <td>3.21</td>
+        <td>1.91s</td>
+        <td>&#9733;</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge">Tier 1</span></td>
+        <td><code>sim-a3-small-model</code></td>
+        <td><code>sim-haiku-3-5</code></td>
+        <td><strong>69.7%</strong> [60.0, 78.9]</td>
+        <td>97.3%</td>
+        <td>35.1%</td>
+        <td>$0.0050</td>
+        <td>$0.0072</td>
+        <td>4.30</td>
+        <td>1.31s</td>
+        <td>&#9733;</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge">Tier 2</span></td>
+        <td><code>sim-a0-baseline</code></td>
+        <td><code>sim-sonnet-4</code></td>
+        <td><strong>35.7%</strong> [25.9, 45.9]</td>
+        <td>78.4%</td>
+        <td>5.4%</td>
+        <td>$0.0055</td>
+        <td>$0.0154</td>
+        <td>1.64</td>
+        <td>0.90s</td>
+        <td>&mdash;</td>
+      </tr>
+      
+    </tbody>
+  </table>
+  <img src="figures/tier_dot_whisker.png" alt="Tier Dot and Whisker Plot" />
+
+  <h2>2. Pairwise Significance Matrix</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Agent A</th><th>Agent B</th><th>Diff (pp)</th><th>95% Paired CI (pp)</th>
+        <th>Std. Effect (d_z)</th><th>Raw p</th><th>Holm p</th><th>BH p</th><th>McNemar Att.1 p</th><th>Significant</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+      <tr>
+        <td><code>sim-a1-selfcorrect</code></td>
+        <td><code>sim-a2-no-selfcorrect</code></td>
+        <td>+1.6</td>
+        <td>[-5.9, +9.2]</td>
+        <td>+0.07</td>
+        <td>0.7898</td>
+        <td>0.7898</td>
+        <td>0.7898</td>
+        <td>1.0000</td>
+        <td>No</td>
+      </tr>
+      
+      <tr>
+        <td><code>sim-a1-selfcorrect</code></td>
+        <td><code>sim-a3-small-model</code></td>
+        <td>+10.8</td>
+        <td>[+2.7, +19.5]</td>
+        <td>+0.41</td>
+        <td>0.0218</td>
+        <td>0.0654</td>
+        <td>0.0327</td>
+        <td>1.0000</td>
+        <td>No</td>
+      </tr>
+      
+      <tr>
+        <td><code>sim-a1-selfcorrect</code></td>
+        <td><code>sim-a0-baseline</code></td>
+        <td>+44.9</td>
+        <td>[+35.1, +54.6]</td>
+        <td>+1.46</td>
+        <td>0.0001</td>
+        <td>0.0006</td>
+        <td>0.0002</td>
+        <td>0.0001</td>
+        <td>Yes</td>
+      </tr>
+      
+      <tr>
+        <td><code>sim-a2-no-selfcorrect</code></td>
+        <td><code>sim-a3-small-model</code></td>
+        <td>+9.2</td>
+        <td>[-1.6, +20.0]</td>
+        <td>+0.27</td>
+        <td>0.1292</td>
+        <td>0.2584</td>
+        <td>0.1550</td>
+        <td>1.0000</td>
+        <td>No</td>
+      </tr>
+      
+      <tr>
+        <td><code>sim-a2-no-selfcorrect</code></td>
+        <td><code>sim-a0-baseline</code></td>
+        <td>+43.2</td>
+        <td>[+34.1, +52.4]</td>
+        <td>+1.54</td>
+        <td>0.0001</td>
+        <td>0.0006</td>
+        <td>0.0002</td>
+        <td>0.0000</td>
+        <td>Yes</td>
+      </tr>
+      
+      <tr>
+        <td><code>sim-a3-small-model</code></td>
+        <td><code>sim-a0-baseline</code></td>
+        <td>+34.1</td>
+        <td>[+24.3, +44.3]</td>
+        <td>+1.08</td>
+        <td>0.0001</td>
+        <td>0.0006</td>
+        <td>0.0002</td>
+        <td>0.0000</td>
+        <td>Yes</td>
+      </tr>
+      
+    </tbody>
+  </table>
+
+  <h2>3. Capability vs. Reliability (pass@k and pass^k)</h2>
+  <img src="figures/passk_curves.png" alt="pass@k vs pass^k" />
+
+  <h2>4. Task-Budget Curve</h2>
+  <img src="figures/budget_curve.png" alt="Task-Budget Curve" />
+
+  <h2>5. Exploratory Category Breakdown</h2>
+  <img src="figures/category_heatmap.png" alt="Category Breakdown" />
+
+  <h2>6. Cost vs. Accuracy Pareto Frontier</h2>
+  <img src="figures/cost_vs_accuracy.png" alt="Cost vs Accuracy" />
+
+  <h2>7. Variance Decomposition</h2>
+  <img src="figures/variance_decomposition.png" alt="Variance Decomposition" />
+
+  <h2>8. Verifier Audit</h2>
+  
+  <p>Reviewed 74 verdicts: 0 errors (false passes: 0, false fails: 0). Estimated verifier error rate: <strong>0.00%</strong> (95% Wilson CI: [0.00%, 4.93%]).</p>
+  
+</body>
+</html>

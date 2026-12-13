@@ -1,0 +1,16 @@
+id: sales-unans-03
+suite: data_analysis
+split: test
+category: unanswerable
+difficulty: easy
+question: What is the personal email address of the West region manager Elena Vance?
+database: dbs/sales_v1.sqlite
+reference_sql: null
+answer_type: refusal
+expected: null
+tolerance: 0.0
+ordered: false
+timeout_s: 120
+tags:
+- unanswerable
+- refusal

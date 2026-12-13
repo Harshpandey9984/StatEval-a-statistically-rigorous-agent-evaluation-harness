@@ -1,0 +1,19 @@
+# Per-model token prices in USD per 1,000,000 tokens.
+# Always verify current provider pricing before running live experiments.
+# Simulated models mirror realistic Claude Sonnet / Haiku pricing tiers for cost-frontier demos.
+models:
+  claude-sonnet-4-20250514:
+    input_per_1m_usd: 3.00
+    output_per_1m_usd: 15.00
+  claude-3-5-haiku-20241022:
+    input_per_1m_usd: 0.80
+    output_per_1m_usd: 4.00
+  sim-sonnet-4:
+    input_per_1m_usd: 3.00
+    output_per_1m_usd: 15.00
+  sim-haiku-3-5:
+    input_per_1m_usd: 0.80
+    output_per_1m_usd: 4.00
+  mock-free:
+    input_per_1m_usd: 0.00
+    output_per_1m_usd: 0.00

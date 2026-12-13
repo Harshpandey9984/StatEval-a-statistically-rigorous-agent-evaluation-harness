@@ -1,0 +1,18 @@
+id: sales-agg-10
+suite: data_analysis
+split: test
+category: aggregation
+difficulty: medium
+question: How many customers in the customers table are marked inactive (is_active
+  = 0)?
+database: dbs/sales_v1.sqlite
+reference_sql: SELECT COUNT(*) FROM customers WHERE is_active = 0
+answer_type: numeric
+expected: 16.0
+tolerance: 0.0
+ordered: false
+timeout_s: 120
+tags:
+- aggregation
+- customers
+distractor_notes: ''

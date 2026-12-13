@@ -1,0 +1,26 @@
+# Simulated A2: Ablation without self-correction (slightly lower, designed to test statistical tie vs A1!)
+id: sim-a2-no-selfcorrect
+type: mock
+model: sim-sonnet-4
+temperature: 0.0
+max_steps: 10
+self_correction: false
+base_success_rate: 0.74
+category_rates:
+  lookup: 0.92
+  aggregation: 0.78
+  join: 0.74
+  forecast: 0.60
+  ambiguous: 0.74
+  unanswerable: 0.86
+  adversarial: 0.94
+difficulty_offsets:
+  easy: 0.55
+  medium: 0.0
+  hard: -0.60
+task_variance: 1.0
+simulated_input_tokens: 3400
+simulated_output_tokens: 310
+simulated_latency_s: 1.9
+simulated_steps: 3
+seed_offset: 303
