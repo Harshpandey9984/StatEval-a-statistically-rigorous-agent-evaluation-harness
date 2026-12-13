@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality-and-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install package and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Lint and format check (ruff)
+        run: |
+          ruff check src tests scripts
+          ruff format --check src tests scripts
+
+      - name: Type check (mypy)
+        run: mypy src
+
+      - name: Run unit, stats (fast), and integration tests
+        run: pytest -m "not slow" -v
+
+      - name: Validate data_analysis task suite (oracle, no-op, mutant checks)
+        run: stateval validate-suite suites/data_analysis
+
+      - name: Run zero-cost smoke experiment & generate report
+        if: matrix.python-version == '3.12'
+        run: |
+          stateval run --config configs/experiment_smoke.yaml
+          stateval analyze --results results/smoke/raw --out results/smoke/processed
+          stateval report --processed results/smoke/processed --out results/smoke/report.md
+
+      - name: Upload smoke report artifact
+        if: matrix.python-version == '3.12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-report
+          path: |
+            results/smoke/report.md
+            results/smoke/report.html
+            results/smoke/figures/
