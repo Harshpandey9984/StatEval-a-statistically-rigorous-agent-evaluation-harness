@@ -13,7 +13,11 @@ def test_ui_routes_and_playground(repo_root: Path) -> None:
     app = create_app(repo_root)
     client = TestClient(app)
 
-    # 1. Index HTML & meta
+    # 1. Health, Index HTML & meta
+    r_health = client.get("/health")
+    assert r_health.status_code == 200
+    assert r_health.json()["status"] == "ok"
+
     r_home = client.get("/")
     assert r_home.status_code == 200
     assert "StatEval Workbench" in r_home.text

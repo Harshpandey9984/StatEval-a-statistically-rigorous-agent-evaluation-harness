@@ -36,6 +36,12 @@ stateval report --processed results/smoke/processed --out results/smoke/report.m
 stateval ui --port 8501
 ```
 
+### Deploy on Render (1-Click Blueprint)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Harshpandey9984/StatEval-a-statistically-rigorous-agent-evaluation-harness)
+
+The repository includes [`render.yaml`](render.yaml) and [`Dockerfile`](Dockerfile) configured with `/health` check and automatic `$PORT` binding. Optionally set `GEMINI_API_KEY` or `ANTHROPIC_API_KEY` in Render Environment Variables (MockAgent & committed `exp_sim` exploration work with zero keys).
+
 To run against **live Google Gemini agents** (zero extra SDK installs required; uses `GEMINI_API_KEY` from [`.env.example`](.env.example)), preview spend with `--dry-run`, and execute:
 
 ```bash

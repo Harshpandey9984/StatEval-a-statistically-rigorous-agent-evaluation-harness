@@ -112,6 +112,10 @@ def create_app(repo_root: Path | None = None) -> FastAPI:
     if STATIC_DIR.exists():
         app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
+    @app.get("/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok", "version": "0.1.0"}
+
     @app.get("/", response_class=HTMLResponse)
     def index() -> HTMLResponse:
         html_path = STATIC_DIR / "index.html"

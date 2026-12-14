@@ -1,0 +1,17 @@
+.git/
+.github/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+results/smoke/
+results/raw/exp_gemini*
+results/processed/exp_gemini*
+docs/results/exp_gemini*
+docs/results/figures/exp_gemini*
