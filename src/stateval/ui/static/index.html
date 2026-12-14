@@ -6,21 +6,15 @@
   <title>StatEval — Interactive Agent Evaluation Workbench</title>
   <style>
     :root {
-      --bg: #050814;
-      --bg-elev: rgba(13, 19, 38, 0.76);
-      --surface: rgba(15, 23, 42, 0.72);
-      --surface-2: rgba(30, 41, 59, 0.75);
-      --border: rgba(148, 163, 184, 0.16);
-      --border-glow: rgba(56, 189, 248, 0.42);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --cyan: #22d3ee;
-      --violet: #a78bfa;
-      --indigo: #6366f1;
-      --emerald: #34d399;
-      --amber: #fbbf24;
-      --coral: #fb7185;
-      --magenta: #e879f9;
+      --soft-breeze: #F6F0EB;
+      --tahuna-sands: #D6D09E;
+      --hep-green: #C0B348;
+      --consumed-fire: #FA7F1C;
+      --clay-creek: #887F5A;
+      --magic-metal: #3D3C21;
+      --card-light: rgba(255, 253, 249, 0.88);
+      --border-warm: rgba(136, 127, 90, 0.28);
+      --shadow-warm: 0 12px 32px rgba(61, 60, 33, 0.09);
     }
 
     * { box-sizing: border-box; }
@@ -29,14 +23,14 @@
       margin: 0;
       min-height: 100vh;
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
+      background-color: var(--soft-breeze);
+      color: var(--magic-metal);
       line-height: 1.5;
       overflow-x: hidden;
       position: relative;
     }
 
-    /* Futuristic ambient aurora + subtle telemetry grid */
+    /* Warm editorial + futuristic ambient backdrop */
     .bg-canvas {
       position: fixed;
       inset: 0;
@@ -48,41 +42,40 @@
       position: absolute;
       inset: 0;
       background-image:
-        linear-gradient(to right, rgba(56, 189, 248, 0.045) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(167, 139, 250, 0.045) 1px, transparent 1px);
+        linear-gradient(to right, rgba(136, 127, 90, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(136, 127, 90, 0.08) 1px, transparent 1px);
       background-size: 46px 46px;
-      mask-image: radial-gradient(circle at 50% 25%, black 35%, transparent 88%);
+      mask-image: radial-gradient(circle at 50% 25%, black 35%, transparent 90%);
     }
     .orb {
       position: absolute;
       border-radius: 999px;
-      filter: blur(90px);
-      opacity: 0.28;
+      filter: blur(85px);
+      opacity: 0.42;
       animation: orbFloat 18s ease-in-out infinite alternate;
     }
     .orb-1 {
       width: 520px; height: 520px;
-      top: -140px; left: -100px;
-      background: radial-gradient(circle, #06b6d4, transparent 70%);
+      top: -150px; left: -100px;
+      background: radial-gradient(circle, var(--tahuna-sands), transparent 72%);
     }
     .orb-2 {
-      width: 560px; height: 560px;
-      top: 10%; right: -160px;
-      background: radial-gradient(circle, #8b5cf6, transparent 70%);
+      width: 500px; height: 500px;
+      top: 12%; right: -140px;
+      background: radial-gradient(circle, rgba(250, 127, 28, 0.35), transparent 70%);
       animation-delay: -6s;
     }
     .orb-3 {
       width: 460px; height: 460px;
-      bottom: -160px; left: 32%;
-      background: radial-gradient(circle, #10b981, transparent 70%);
-      opacity: 0.18;
+      bottom: -150px; left: 30%;
+      background: radial-gradient(circle, rgba(192, 179, 72, 0.45), transparent 70%);
       animation-delay: -11s;
     }
 
     @keyframes orbFloat {
       0% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(28px, -22px) scale(1.07); }
-      100% { transform: translate(-18px, 24px) scale(0.96); }
+      50% { transform: translate(26px, -20px) scale(1.06); }
+      100% { transform: translate(-18px, 22px) scale(0.96); }
     }
 
     @keyframes fadeSlideUp {
@@ -91,8 +84,8 @@
     }
 
     @keyframes pulseDot {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
-      50% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(192, 179, 72, 0.85); }
+      50% { box-shadow: 0 0 0 7px rgba(192, 179, 72, 0); }
     }
 
     @keyframes shimmerSweep {
@@ -101,36 +94,37 @@
     }
 
     @keyframes drawWhisker {
-      from { stroke-dashoffset: 400; opacity: 0.2; }
+      from { stroke-dashoffset: 420; opacity: 0.2; }
       to { stroke-dashoffset: 0; opacity: 1; }
     }
 
     @keyframes popNode {
       from { r: 0; opacity: 0; }
-      to { r: 6.5; opacity: 1; }
+      to { r: 6.8; opacity: 1; }
     }
 
     header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(7, 11, 25, 0.8);
-      backdrop-filter: blur(16px) saturate(150%);
-      border-bottom: 1px solid var(--border);
+      background: rgba(61, 60, 33, 0.95);
+      backdrop-filter: blur(14px);
+      border-bottom: 2px solid rgba(192, 179, 72, 0.35);
       padding: 0.85rem 1.75rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 8px 28px rgba(61, 60, 33, 0.22);
+      color: var(--soft-breeze);
     }
 
     .brand { display: flex; align-items: center; gap: 0.85rem; }
     .brand-logo {
-      width: 38px; height: 38px; border-radius: 10px;
-      background: linear-gradient(135deg, #06b6d4, #6366f1 55%, #e879f9);
+      width: 40px; height: 40px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--consumed-fire), var(--hep-green));
       display: grid; place-items: center; font-weight: 800; font-size: 1rem; color: #fff;
-      box-shadow: 0 0 22px rgba(99, 102, 241, 0.55);
+      box-shadow: 0 4px 18px rgba(250, 127, 28, 0.45);
       position: relative;
       overflow: hidden;
     }
@@ -138,54 +132,52 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.38), transparent);
       transform: translateX(-120%);
-      animation: shimmerSweep 5s ease-in-out infinite;
+      animation: shimmerSweep 4.8s ease-in-out infinite;
     }
     .brand h1 {
       margin: 0;
       font-size: 1.15rem;
       letter-spacing: -0.02em;
-      background: linear-gradient(90deg, #f8fafc, #38bdf8 55%, #c084fc);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: var(--soft-breeze);
     }
-    .brand small { color: var(--muted); font-size: 0.76rem; display: block; }
+    .brand small { color: var(--tahuna-sands); font-size: 0.76rem; display: block; }
 
-    .header-right { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .header-right { display: flex; align-items: center; gap: 0.95rem; flex-wrap: wrap; }
     .live-badge {
       display: inline-flex; align-items: center; gap: 0.45rem;
-      padding: 0.3rem 0.72rem; border-radius: 999px;
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(52, 211, 153, 0.35);
-      color: var(--emerald);
-      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em;
+      padding: 0.3rem 0.75rem; border-radius: 999px;
+      background: rgba(192, 179, 72, 0.16);
+      border: 1px solid rgba(192, 179, 72, 0.55);
+      color: var(--tahuna-sands);
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.05em;
       text-transform: uppercase;
     }
     .live-dot {
       width: 7px; height: 7px; border-radius: 50%;
-      background: var(--emerald);
+      background: var(--hep-green);
       animation: pulseDot 2s infinite;
     }
 
     nav.tabs {
       display: flex; gap: 0.35rem; flex-wrap: wrap;
-      background: rgba(15, 23, 42, 0.75);
+      background: rgba(246, 240, 235, 0.09);
       padding: 0.28rem;
       border-radius: 11px;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(214, 208, 158, 0.25);
     }
     .tab-btn {
-      background: transparent; border: none; color: var(--muted);
+      background: transparent; border: none; color: var(--tahuna-sands);
       padding: 0.46rem 0.92rem; border-radius: 8px; cursor: pointer;
       font-weight: 600; font-size: 0.85rem;
       transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .tab-btn:hover { color: var(--text); background: rgba(56, 189, 248, 0.08); }
+    .tab-btn:hover { color: #fff; background: rgba(214, 208, 158, 0.16); }
     .tab-btn.active {
       color: #fff;
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.9), rgba(99, 102, 241, 0.92));
-      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.28);
+      background: linear-gradient(135deg, var(--consumed-fire), #e06a0b);
+      box-shadow: 0 4px 14px rgba(250, 127, 28, 0.4);
     }
 
     main {
@@ -204,21 +196,21 @@
     .toolbar {
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
       gap: 1rem;
-      background: var(--surface);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
+      background: var(--card-light);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-warm);
       border-radius: 14px;
       padding: 0.95rem 1.25rem;
       margin-bottom: 1.25rem;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+      box-shadow: var(--shadow-warm);
     }
     .controls { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
-    label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    label { font-size: 0.8rem; color: var(--clay-creek); font-weight: 700; }
 
     select, input[type="text"], input[type="password"], input[type="number"] {
-      background: rgba(5, 10, 24, 0.85);
-      color: var(--text);
-      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--magic-metal);
+      border: 1px solid rgba(136, 127, 90, 0.42);
       border-radius: 9px;
       padding: 0.48rem 0.75rem;
       font-size: 0.87rem;
@@ -226,35 +218,35 @@
     }
     select:focus, input:focus {
       outline: none;
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
+      border-color: var(--consumed-fire);
+      box-shadow: 0 0 0 3px rgba(250, 127, 28, 0.2);
     }
 
     button.btn {
-      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      background: linear-gradient(135deg, var(--consumed-fire), #e66a06);
       color: #fff; border: none; border-radius: 9px;
-      padding: 0.52rem 1rem; font-weight: 600; font-size: 0.85rem; cursor: pointer;
-      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.25);
+      padding: 0.52rem 1rem; font-weight: 700; font-size: 0.85rem; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(250, 127, 28, 0.32);
       transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
     }
     button.btn:hover:not(:disabled) {
       transform: translateY(-1px);
-      box-shadow: 0 8px 22px rgba(99, 102, 241, 0.4);
-      filter: brightness(1.08);
+      box-shadow: 0 8px 22px rgba(250, 127, 28, 0.42);
+      filter: brightness(1.04);
     }
     button.btn:active:not(:disabled) { transform: translateY(0); }
     button.btn.secondary {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
+      background: var(--tahuna-sands);
+      border: 1px solid rgba(136, 127, 90, 0.45);
+      color: var(--magic-metal);
       box-shadow: none;
     }
     button.btn.secondary:hover:not(:disabled) {
-      border-color: var(--border-glow);
-      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.15);
+      background: #ccc48b;
+      box-shadow: 0 4px 12px rgba(61, 60, 33, 0.12);
     }
-    button.btn.good { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25); }
-    button.btn.bad { background: linear-gradient(135deg, #f43f5e, #be123c); box-shadow: 0 4px 12px rgba(244, 63, 94, 0.25); }
+    button.btn.good { background: linear-gradient(135deg, var(--hep-green), #a59934); box-shadow: 0 4px 12px rgba(192, 179, 72, 0.35); }
+    button.btn.bad { background: linear-gradient(135deg, var(--magic-metal), #262514); box-shadow: 0 4px 12px rgba(61, 60, 33, 0.3); }
     button.btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .kpi-grid {
@@ -265,21 +257,31 @@
     }
 
     .card {
-      background: var(--surface);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      background: var(--card-light);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-warm);
+      border-radius: 15px;
       padding: 1.15rem 1.3rem;
       margin-bottom: 1.25rem;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      box-shadow: var(--shadow-warm);
       transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
       position: relative;
       overflow: hidden;
     }
     .card:hover {
-      border-color: rgba(56, 189, 248, 0.34);
-      box-shadow: 0 14px 36px rgba(2, 132, 199, 0.14);
+      border-color: rgba(192, 179, 72, 0.7);
+      box-shadow: 0 14px 36px rgba(61, 60, 33, 0.14);
     }
+
+    /* Dark statistics telemetry card matching the 3rd panel in reference palette */
+    .card.dark-telemetry {
+      background: var(--magic-metal);
+      color: var(--soft-breeze);
+      border: 1px solid rgba(192, 179, 72, 0.4);
+      box-shadow: 0 16px 38px rgba(61, 60, 33, 0.28);
+    }
+    .card.dark-telemetry h2 { color: var(--soft-breeze); }
+
     .kpi-card {
       margin: 0;
       animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -287,22 +289,27 @@
     .kpi-card::before {
       content: "";
       position: absolute;
-      top: 0; left: 0; right: 0; height: 2px;
-      background: linear-gradient(90deg, var(--accent-a, var(--cyan)), var(--accent-b, var(--violet)));
+      top: 0; left: 0; right: 0; height: 3.5px;
+      background: linear-gradient(90deg, var(--accent-a, var(--consumed-fire)), var(--accent-b, var(--hep-green)));
     }
-    .kpi-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
+    .kpi-label { font-size: 0.74rem; color: var(--clay-creek); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
     .kpi-val {
       font-size: 1.55rem; font-weight: 800; margin-top: 0.28rem; letter-spacing: -0.02em;
-      background: linear-gradient(90deg, #fff, var(--accent-a, var(--cyan)));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: var(--magic-metal);
     }
-    .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 0.18rem; }
+    .kpi-sub { font-size: 0.78rem; color: var(--clay-creek); margin-top: 0.18rem; }
+
+    .dark-telemetry .kpi-card {
+      background: rgba(246, 240, 235, 0.06);
+      border-color: rgba(214, 208, 158, 0.2);
+    }
+    .dark-telemetry .kpi-label, .dark-telemetry .kpi-sub { color: var(--tahuna-sands); }
+    .dark-telemetry .kpi-val { color: var(--soft-breeze); }
 
     h2 {
-      font-size: 1.04rem;
+      font-size: 1.05rem;
       margin: 0 0 0.9rem;
-      color: #f1f5f9;
+      color: var(--magic-metal);
       display: flex;
       align-items: center;
       gap: 0.55rem;
@@ -310,51 +317,56 @@
     }
     .h2-accent {
       width: 8px; height: 18px; border-radius: 4px;
-      background: linear-gradient(180deg, var(--cyan), var(--indigo));
-      box-shadow: 0 0 10px rgba(34, 211, 238, 0.6);
+      background: linear-gradient(180deg, var(--consumed-fire), var(--hep-green));
       display: inline-block;
     }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
-    th, td { padding: 0.65rem 0.75rem; border-bottom: 1px solid rgba(148, 163, 184, 0.12); text-align: left; vertical-align: top; }
-    th { color: var(--muted); font-weight: 700; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    th, td { padding: 0.65rem 0.75rem; border-bottom: 1px solid rgba(136, 127, 90, 0.18); text-align: left; vertical-align: top; }
+    th { color: var(--clay-creek); font-weight: 700; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; background: rgba(214, 208, 158, 0.22); }
     tbody tr { transition: background-color 0.15s ease; }
-    tbody tr:hover td { background: rgba(56, 189, 248, 0.06); }
+    tbody tr:hover td { background: rgba(214, 208, 158, 0.28); }
 
     code {
-      background: rgba(5, 10, 24, 0.85);
-      border: 1px solid rgba(56, 189, 248, 0.15);
+      background: rgba(214, 208, 158, 0.32);
+      border: 1px solid rgba(136, 127, 90, 0.25);
       padding: 0.14rem 0.42rem;
       border-radius: 6px;
       font-size: 0.83em;
-      color: var(--cyan);
+      color: var(--magic-metal);
+      font-weight: 600;
+    }
+    .dark-telemetry code {
+      background: rgba(246, 240, 235, 0.12);
+      border-color: rgba(214, 208, 158, 0.3);
+      color: var(--tahuna-sands);
     }
 
     .pill {
       display: inline-flex; align-items: center; gap: 0.3rem;
-      padding: 0.18rem 0.6rem; border-radius: 999px;
+      padding: 0.18rem 0.62rem; border-radius: 999px;
       font-size: 0.74rem; font-weight: 700; letter-spacing: 0.02em;
     }
-    .tier-1 { background: rgba(34, 211, 238, 0.14); color: var(--cyan); border: 1px solid rgba(34, 211, 238, 0.42); box-shadow: 0 0 12px rgba(34, 211, 238, 0.14); }
-    .tier-2 { background: rgba(251, 191, 36, 0.14); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.42); }
-    .tier-3 { background: rgba(251, 113, 133, 0.14); color: var(--coral); border: 1px solid rgba(251, 113, 133, 0.42); }
-    .ok { background: rgba(52, 211, 153, 0.15); color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.42); }
-    .pareto { background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(34, 211, 238, 0.18)); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.5); }
-    .fail { background: rgba(251, 113, 133, 0.15); color: var(--coral); border: 1px solid rgba(251, 113, 133, 0.42); }
-    .tie { background: rgba(167, 139, 250, 0.14); color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.32); }
+    .tier-1 { background: rgba(192, 179, 72, 0.25); color: var(--magic-metal); border: 1px solid var(--hep-green); }
+    .tier-2 { background: rgba(250, 127, 28, 0.18); color: #b55200; border: 1px solid var(--consumed-fire); }
+    .tier-3 { background: rgba(136, 127, 90, 0.22); color: var(--magic-metal); border: 1px solid var(--clay-creek); }
+    .ok { background: rgba(192, 179, 72, 0.28); color: var(--magic-metal); border: 1px solid var(--hep-green); }
+    .pareto { background: linear-gradient(135deg, var(--consumed-fire), var(--hep-green)); color: #fff; border: none; }
+    .fail { background: rgba(61, 60, 33, 0.14); color: var(--magic-metal); border: 1px solid var(--magic-metal); }
+    .tie { background: rgba(214, 208, 158, 0.48); color: var(--clay-creek); border: 1px solid rgba(136, 127, 90, 0.4); }
 
     .fig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 1.1rem; }
     .fig-card {
       background: #ffffff;
       border-radius: 12px;
       padding: 0.7rem;
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+      border: 1px solid var(--border-warm);
+      box-shadow: var(--shadow-warm);
       transition: transform 0.25s ease, box-shadow 0.25s ease;
     }
     .fig-card:hover {
       transform: translateY(-3px);
-      box-shadow: 0 16px 36px rgba(34, 211, 238, 0.22);
+      box-shadow: 0 16px 36px rgba(61, 60, 33, 0.18);
     }
     .fig-card img { width: 100%; height: auto; display: block; border-radius: 7px; }
 
@@ -362,28 +374,29 @@
     @media (max-width: 960px) { .split-2 { grid-template-columns: 1fr; } .fig-grid { grid-template-columns: 1fr; } }
 
     pre {
-      background: rgba(5, 10, 24, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.16);
+      background: var(--magic-metal);
+      border: 1px solid rgba(192, 179, 72, 0.3);
       border-radius: 9px;
       padding: 0.85rem;
       overflow-x: auto;
       font-size: 0.81rem;
-      color: #cbd5e1;
+      color: var(--soft-breeze);
       margin: 0.45rem 0;
     }
     .trace-step {
-      border-left: 3px solid var(--cyan);
+      border-left: 3.5px solid var(--consumed-fire);
       padding: 0.6rem 0.9rem;
       margin: 0.65rem 0;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(214, 208, 158, 0.24);
       border-radius: 0 10px 10px 0;
       animation: fadeSlideUp 0.32s ease both;
     }
-    .status-line { font-size: 0.84rem; color: var(--muted); }
+    .status-line { font-size: 0.84rem; color: var(--clay-creek); }
+    .dark-telemetry .status-line { color: var(--tahuna-sands); }
 
     /* Interactive SVG animations & tooltip */
     .whisker-line {
-      stroke-dasharray: 400;
+      stroke-dasharray: 420;
       stroke-dashoffset: 0;
       animation: drawWhisker 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
@@ -397,13 +410,13 @@
     .chart-tooltip {
       position: fixed;
       pointer-events: none;
-      background: rgba(5, 10, 24, 0.95);
-      border: 1px solid var(--cyan);
-      color: var(--text);
-      padding: 0.5rem 0.75rem;
+      background: var(--magic-metal);
+      border: 1px solid var(--consumed-fire);
+      color: var(--soft-breeze);
+      padding: 0.52rem 0.78rem;
       border-radius: 9px;
       font-size: 0.8rem;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 10px 28px rgba(61, 60, 33, 0.45);
       z-index: 99;
       opacity: 0;
       transition: opacity 0.14s ease;
@@ -459,7 +472,7 @@
 
     <div class="kpi-grid" id="kpiGrid"></div>
 
-    <div class="card">
+    <div class="card dark-telemetry">
       <h2><span class="h2-accent"></span> Interactive Cluster-Bootstrap Tiers (95% CI)</h2>
       <div id="interactiveDotChart" style="width:100%;overflow-x:auto;"></div>
     </div>
@@ -530,13 +543,13 @@
             <label for="pgTask">Task</label><br />
             <select id="pgTask" style="width:100%;margin-top:0.25rem;"></select>
           </div>
-          <div id="pgTaskInfo" class="card" style="background:rgba(5,10,24,0.8);margin:0;"></div>
+          <div id="pgTaskInfo" class="card" style="background:rgba(214, 208, 158, 0.24);margin:0;"></div>
           <div>
             <label for="pgAgent">Agent Configuration</label><br />
             <select id="pgAgent" style="width:100%;margin-top:0.25rem;"></select>
           </div>
           <div>
-            <label for="pgApiKey">Optional API Key (in-memory only, never saved)</label><br />
+            <label for="pgApiKey">Optional API Key (in-memory only, never stored)</label><br />
             <input id="pgApiKey" type="password" placeholder="Leave blank to use env var or MockAgent" style="width:100%;margin-top:0.25rem;" />
           </div>
           <div class="controls">
@@ -586,7 +599,7 @@
   <section id="tab-runs" class="panel">
     <div class="card">
       <h2><span class="h2-accent"></span> 10% Human Verifier Audit Workbench</h2>
-      <div class="toolbar" style="margin-bottom:0.85rem;">
+      <div class="toolbar" style="margin-bottom:0.85rem;background:rgba(214,208,158,0.2);">
         <div class="status-line" id="humanAuditStats">Select an experiment in Overview to inspect or annotate its 10% review sheet.</div>
         <button class="btn secondary" id="refreshAuditBtn">Load / Generate 10% Sample</button>
       </div>
@@ -636,7 +649,8 @@ const STATE = {
   tasks: [],
 };
 
-const TIER_COLORS = ["#22d3ee", "#fbbf24", "#fb7185", "#a78bfa"];
+// Deep Learning Color Palette tiers: Hep Green (#C0B348), Consumed by Fire (#FA7F1C), Tahuna Sands (#D6D09E), Clay Creek (#887F5A)
+const TIER_COLORS = ["#C0B348", "#FA7F1C", "#D6D09E", "#887F5A"];
 
 function esc(str) {
   return String(str ?? "").replace(/[&<>"']/g, s => ({
@@ -661,7 +675,6 @@ function animateCount(el, target, suffix = "") {
   requestAnimationFrame(tick);
 }
 
-// Tabs
 document.querySelectorAll(".tab-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -695,8 +708,8 @@ function renderInteractiveDotChart(summary) {
   let svg = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;max-width:900px;height:auto;font-family:inherit;">`;
   for (let t = 0; t <= 100; t += 20) {
     const x = xPos(t);
-    svg += `<line x1="${x}" y1="${top}" x2="${x}" y2="${h - bottom}" stroke="rgba(148,163,184,0.14)" stroke-width="1" stroke-dasharray="3 4"/>`;
-    svg += `<text x="${x}" y="${h - 10}" fill="#94a3b8" font-size="11" text-anchor="middle">${t}%</text>`;
+    svg += `<line x1="${x}" y1="${top}" x2="${x}" y2="${h - bottom}" stroke="rgba(214,208,158,0.18)" stroke-width="1" stroke-dasharray="3 4"/>`;
+    svg += `<text x="${x}" y="${h - 10}" fill="#D6D09E" font-size="11" text-anchor="middle">${t}%</text>`;
   }
   rows.forEach((r, i) => {
     const y = top + i * rowH + rowH / 2;
@@ -705,20 +718,20 @@ function renderInteractiveDotChart(summary) {
     const hi = r.ci_high * 100;
     const color = TIER_COLORS[(Number(r.tier || 1) - 1) % TIER_COLORS.length];
     const delay = `${i * 0.09}s`;
-    svg += `<text x="${left - 14}" y="${y + 4}" fill="#f1f5f9" font-size="12" font-weight="600" text-anchor="end">${esc(r.agent_id)}</text>`;
-    svg += `<line class="whisker-line" style="animation-delay:${delay};" x1="${xPos(lo)}" y1="${y}" x2="${xPos(hi)}" y2="${y}" stroke="${color}" stroke-width="3.2" stroke-linecap="round"/>`;
+    svg += `<text x="${left - 14}" y="${y + 4}" fill="#F6F0EB" font-size="12" font-weight="600" text-anchor="end">${esc(r.agent_id)}</text>`;
+    svg += `<line class="whisker-line" style="animation-delay:${delay};" x1="${xPos(lo)}" y1="${y}" x2="${xPos(hi)}" y2="${y}" stroke="${color}" stroke-width="3.5" stroke-linecap="round"/>`;
     svg += `<line x1="${xPos(lo)}" y1="${y - 6}" x2="${xPos(lo)}" y2="${y + 6}" stroke="${color}" stroke-width="2"/>`;
     svg += `<line x1="${xPos(hi)}" y1="${y - 6}" x2="${xPos(hi)}" y2="${y + 6}" stroke="${color}" stroke-width="2"/>`;
-    svg += `<circle cx="${xPos(mean)}" cy="${y}" r="12" fill="${color}" opacity="0.14"/>`;
-    svg += `<circle class="ci-node" data-agent="${esc(r.agent_id)}" data-mean="${mean.toFixed(1)}" data-lo="${lo.toFixed(1)}" data-hi="${hi.toFixed(1)}" data-tier="${r.tier}" style="animation-delay:${delay};color:${color};" cx="${xPos(mean)}" cy="${y}" r="6.5" fill="${color}" stroke="#050814" stroke-width="1.5"/>`;
-    svg += `<text x="${xPos(hi) + 12}" y="${y + 4}" fill="#cbd5e1" font-size="11">${mean.toFixed(1)}% [${lo.toFixed(1)}, ${hi.toFixed(1)}]</text>`;
+    svg += `<circle cx="${xPos(mean)}" cy="${y}" r="12" fill="${color}" opacity="0.20"/>`;
+    svg += `<circle class="ci-node" data-agent="${esc(r.agent_id)}" data-mean="${mean.toFixed(1)}" data-lo="${lo.toFixed(1)}" data-hi="${hi.toFixed(1)}" data-tier="${r.tier}" style="animation-delay:${delay};color:${color};" cx="${xPos(mean)}" cy="${y}" r="6.8" fill="${color}" stroke="#3D3C21" stroke-width="1.6"/>`;
+    svg += `<text x="${xPos(hi) + 12}" y="${y + 4}" fill="#F6F0EB" font-size="11">${mean.toFixed(1)}% [${lo.toFixed(1)}, ${hi.toFixed(1)}]</text>`;
   });
   svg += `</svg>`;
   container.innerHTML = svg;
 
   const tooltip = document.getElementById("chartTooltip");
   container.querySelectorAll(".ci-node").forEach(node => {
-    node.addEventListener("mouseenter", e => {
+    node.addEventListener("mouseenter", () => {
       tooltip.innerHTML = `<strong>${esc(node.dataset.agent)}</strong> (Tier ${esc(node.dataset.tier)})<br/>Pass Rate: <strong>${node.dataset.mean}%</strong><br/>95% CI: [${node.dataset.lo}%, ${node.dataset.hi}%]`;
       tooltip.style.opacity = "1";
     });
@@ -743,10 +756,10 @@ async function loadExperiment(expId) {
     : "Pending Review";
 
   document.getElementById("kpiGrid").innerHTML = `
-    <div class="card kpi-card" style="--accent-a:#22d3ee;--accent-b:#3b82f6;animation-delay:0.02s;"><div class="kpi-label">Design Matrix</div><div class="kpi-val">${data.n_tasks} × ${data.runs_per_task}</div><div class="kpi-sub"><span id="kpiRecs">${data.total_records}</span> total records</div></div>
-    <div class="card kpi-card" style="--accent-a:#fbbf24;--accent-b:#fb923c;animation-delay:0.08s;"><div class="kpi-label">Infra Errors Excluded</div><div class="kpi-val" id="kpiInfra">${data.total_infra_errors}</div><div class="kpi-sub">Never counted as failures</div></div>
-    <div class="card kpi-card" style="--accent-a:#a78bfa;--accent-b:#e879f9;animation-delay:0.14s;"><div class="kpi-label">Statistical Tiers</div><div class="kpi-val" id="kpiTiers">${(data.tiers || []).length}</div><div class="kpi-sub">Holm-Bonferroni corrected</div></div>
-    <div class="card kpi-card" style="--accent-a:#34d399;--accent-b:#22d3ee;animation-delay:0.20s;"><div class="kpi-label">Verifier Error (10% Audit)</div><div class="kpi-val" style="font-size:1.15rem;">${auditStr}</div><div class="kpi-sub">95% Wilson CI</div></div>
+    <div class="card kpi-card" style="--accent-a:#FA7F1C;--accent-b:#C0B348;animation-delay:0.02s;"><div class="kpi-label">Design Matrix</div><div class="kpi-val">${data.n_tasks} × ${data.runs_per_task}</div><div class="kpi-sub"><span id="kpiRecs">${data.total_records}</span> total records</div></div>
+    <div class="card kpi-card" style="--accent-a:#C0B348;--accent-b:#D6D09E;animation-delay:0.08s;"><div class="kpi-label">Infra Errors Excluded</div><div class="kpi-val" id="kpiInfra">${data.total_infra_errors}</div><div class="kpi-sub">Never counted as failures</div></div>
+    <div class="card kpi-card" style="--accent-a:#887F5A;--accent-b:#3D3C21;animation-delay:0.14s;"><div class="kpi-label">Statistical Tiers</div><div class="kpi-val" id="kpiTiers">${(data.tiers || []).length}</div><div class="kpi-sub">Holm-Bonferroni corrected</div></div>
+    <div class="card kpi-card" style="--accent-a:#FA7F1C;--accent-b:#3D3C21;animation-delay:0.20s;"><div class="kpi-label">Verifier Error (10% Audit)</div><div class="kpi-val" style="font-size:1.15rem;">${auditStr}</div><div class="kpi-sub">95% Wilson CI</div></div>
   `;
   animateCount(document.getElementById("kpiRecs"), Number(data.total_records || 0));
   animateCount(document.getElementById("kpiInfra"), Number(data.total_infra_errors || 0));
@@ -839,13 +852,13 @@ async function loadAuditSheet() {
         <td>${esc(r.category)}</td>
         <td>${String(r.passed) === "True" || r.passed === true ? '<span class="pill ok">PASS</span>' : '<span class="pill fail">FAIL</span>'}</td>
         <td style="max-width:460px;">
-          <div style="font-size:0.8rem;color:var(--muted);">${esc(r.verdict_reason)}</div>
+          <div style="font-size:0.8rem;color:var(--clay-creek);">${esc(r.verdict_reason)}</div>
           <code style="display:block;margin-top:0.25rem;white-space:pre-wrap;word-break:break-word;">${esc(String(r.final_answer).slice(0, 260))}</code>
         </td>
         <td style="white-space:nowrap;">
           <button class="btn good" style="padding:0.28rem 0.55rem;font-size:0.75rem;" onclick="submitAudit('${esc(r.run_id)}', true, 'none')">Agree</button>
           <button class="btn bad" style="padding:0.28rem 0.55rem;font-size:0.75rem;" onclick="submitAudit('${esc(r.run_id)}', false, 'disagree')">Disagree</button>
-          <div style="font-size:0.75rem;color:var(--muted);margin-top:0.25rem;">${agreed ? "Marked: " + esc(r.human_agrees) : "Pending"}</div>
+          <div style="font-size:0.75rem;color:var(--clay-creek);margin-top:0.25rem;">${agreed ? "Marked: " + esc(r.human_agrees) : "Pending"}</div>
         </td>
       </tr>`;
     }).join("");
@@ -926,9 +939,9 @@ async function runPlayground() {
       </div>
       <div class="status-line" style="margin-bottom:0.65rem;">${esc(res.verdict_reason)}</div>
       <div class="kpi-grid" style="margin-bottom:0.85rem;">
-        <div class="card kpi-card" style="--accent-a:#22d3ee;--accent-b:#6366f1;padding:0.7rem;"><div class="kpi-label">Steps / Latency</div><div class="kpi-val" style="font-size:1.1rem;">${res.steps} / ${res.latency_s}s</div></div>
-        <div class="card kpi-card" style="--accent-a:#a78bfa;--accent-b:#e879f9;padding:0.7rem;"><div class="kpi-label">Tokens (In / Out)</div><div class="kpi-val" style="font-size:1.1rem;">${res.input_tokens} / ${res.output_tokens}</div></div>
-        <div class="card kpi-card" style="--accent-a:#34d399;--accent-b:#22d3ee;padding:0.7rem;"><div class="kpi-label">Cost</div><div class="kpi-val" style="font-size:1.1rem;">$${Number(res.cost_usd).toFixed(5)}</div></div>
+        <div class="card kpi-card" style="--accent-a:#FA7F1C;--accent-b:#C0B348;padding:0.7rem;"><div class="kpi-label">Steps / Latency</div><div class="kpi-val" style="font-size:1.1rem;">${res.steps} / ${res.latency_s}s</div></div>
+        <div class="card kpi-card" style="--accent-a:#C0B348;--accent-b:#887F5A;padding:0.7rem;"><div class="kpi-label">Tokens (In / Out)</div><div class="kpi-val" style="font-size:1.1rem;">${res.input_tokens} / ${res.output_tokens}</div></div>
+        <div class="card kpi-card" style="--accent-a:#887F5A;--accent-b:#3D3C21;padding:0.7rem;"><div class="kpi-label">Cost</div><div class="kpi-val" style="font-size:1.1rem;">$${Number(res.cost_usd).toFixed(5)}</div></div>
       </div>
       <div><strong>Agent Final JSON:</strong><pre>${esc(res.final_answer)}</pre></div>
       <div><strong>Execution Trace:</strong>${tracesHtml || '<p class="status-line">No tool trace recorded.</p>'}</div>
