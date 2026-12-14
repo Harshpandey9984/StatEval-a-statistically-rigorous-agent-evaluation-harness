@@ -255,7 +255,7 @@ def audit_cmd(
         console.print(info)
         return
 
-    from scripts.review_sample import generate_review_sheet
+    from stateval.reports import generate_review_sheet
 
     written = generate_review_sheet(results, out, sample_frac=sample, seed=seed)
     console.print(f"[green]Created human-review sheet[/green]: {written}")
