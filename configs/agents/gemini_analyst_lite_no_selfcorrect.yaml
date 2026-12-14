@@ -1,0 +1,9 @@
+id: gemini-a2-lite-no-selfcorrect
+type: gemini_analyst
+model: gemini-3.5-flash-lite
+temperature: 0.0
+max_steps: 10
+self_correction: false
+system_prompt_file: ../../prompts/analyst_v1.txt
+simulated_input_tokens: 3400
+simulated_output_tokens: 310

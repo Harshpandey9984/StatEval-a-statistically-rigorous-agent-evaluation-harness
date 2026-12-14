@@ -36,6 +36,10 @@ def test_gemini_429_is_transient_and_parses_retry_after() -> None:
     assert is_transient_error(err) is True
     assert err.retry_after_s == 12.5
 
+    # Network/DNS disconnects (httpx.ConnectError) must be classified as transient infra errors
+    dns_err = httpx.ConnectError("[Errno 11001] getaddrinfo failed")
+    assert is_transient_error(dns_err) is True
+
     from stateval.agents.gemini_agent import _parse_retry_after_s
 
     resp = httpx.Response(
