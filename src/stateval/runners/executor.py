@@ -193,7 +193,11 @@ class ExperimentExecutor:
 
                 except Exception as exc:
                     status_code = getattr(exc, "status_code", None)
-                    if status_code in (401, 403, 404):
+                    msg_lower = str(exc).lower()
+                    if status_code in (401, 403, 404) or (
+                        status_code == 400
+                        and ("api key not valid" in msg_lower or "api_key_invalid" in msg_lower)
+                    ):
                         raise RuntimeError(
                             f"Fatal API configuration error for agent={agent.id} model={agent.model}: {exc}"
                         ) from exc
