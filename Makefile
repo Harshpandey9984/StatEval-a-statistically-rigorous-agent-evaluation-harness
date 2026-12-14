@@ -30,3 +30,6 @@ smoke:
 report:
 	$(PYTHON) -m stateval.cli analyze --results results/raw/exp_sim --out results/processed/exp_sim
 	$(PYTHON) -m stateval.cli report --processed results/processed/exp_sim --out docs/results/exp_sim.md
+
+ui:
+	$(PYTHON) -m stateval.cli ui --port 8501

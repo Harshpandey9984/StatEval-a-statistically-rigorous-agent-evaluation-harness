@@ -31,6 +31,9 @@ stateval validate-suite suites/data_analysis
 stateval run --config configs/experiment_smoke.yaml
 stateval analyze --results results/smoke/raw --out results/smoke/processed
 stateval report --processed results/smoke/processed --out results/smoke/report.md
+
+# 4. Launch the interactive web workbench (Overview, Live Playground, Suite Audit, 10% Human Audit)
+stateval ui --port 8501
 ```
 
 To run against **live Google Gemini agents** (zero extra SDK installs required; uses `GEMINI_API_KEY` from [`.env.example`](.env.example)), preview spend with `--dry-run`, and execute:

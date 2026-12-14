@@ -261,5 +261,29 @@ def audit_cmd(
     console.print(f"[green]Created human-review sheet[/green]: {written}")
 
 
+@app.command("ui")
+def ui_cmd(
+    host: Annotated[str, typer.Option("--host", help="Bind host.")] = "127.0.0.1",
+    port: Annotated[int, typer.Option("--port", help="HTTP port.")] = 8501,
+    open_browser: Annotated[
+        bool, typer.Option("--open-browser/--no-open-browser", help="Open UI in default browser.")
+    ] = True,
+) -> None:
+    """Launch the interactive StatEval FastAPI web workbench."""
+    import threading
+    import webbrowser
+
+    import uvicorn
+
+    from stateval.ui import create_app
+
+    url = f"http://{host}:{port}"
+    console.print(f"[green]Starting StatEval Workbench[/green] at {url}")
+    if open_browser:
+        threading.Timer(1.0, lambda: webbrowser.open(url)).start()
+
+    uvicorn.run(create_app(Path.cwd()), host=host, port=port, log_level="info")
+
+
 if __name__ == "__main__":
     app()

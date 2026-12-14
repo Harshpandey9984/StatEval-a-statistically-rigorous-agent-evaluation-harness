@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StatEval — Interactive Agent Evaluation Workbench</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --blue: #38bdf8;
+      --teal: #2dd4bf;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --emerald: #34d399;
+      --indigo: #818cf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: rgba(17, 24, 39, 0.92);
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+    .brand { display: flex; align-items: center; gap: 0.75rem; }
+    .brand-logo {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: grid; place-items: center; font-weight: 800; font-size: 1rem; color: #fff;
+    }
+    .brand h1 { margin: 0; font-size: 1.1rem; letter-spacing: -0.01em; }
+    .brand small { color: var(--muted); font-size: 0.78rem; display: block; }
+    nav.tabs { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .tab-btn {
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      padding: 0.48rem 0.9rem; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.88rem;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); background: var(--surface-2); }
+    .tab-btn.active { color: #fff; background: #1d4ed8; border-color: #3b82f6; }
+    main { max-width: 1320px; margin: 1.5rem auto 3rem; padding: 0 1.25rem; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .toolbar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 1rem; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1rem 1.2rem; margin-bottom: 1.25rem;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+    label { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    select, input[type="text"], input[type="password"], input[type="number"] {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.48rem 0.7rem; font-size: 0.88rem;
+    }
+    button.btn {
+      background: #2563eb; color: #fff; border: none; border-radius: 8px;
+      padding: 0.5rem 0.95rem; font-weight: 600; font-size: 0.86rem; cursor: pointer;
+    }
+    button.btn:hover { background: #1d4ed8; }
+    button.btn.secondary { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    button.btn.secondary:hover { background: #334155; }
+    button.btn.good { background: #059669; }
+    button.btn.bad { background: #be123c; }
+    button.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.9rem; margin-bottom: 1.25rem;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.1rem 1.25rem; margin-bottom: 1.25rem;
+    }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.45rem; font-weight: 700; margin-top: 0.25rem; }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 0.15rem; }
+    h2 { font-size: 1.05rem; margin: 0 0 0.85rem; color: #e2e8f0; display: flex; align-items: center; gap: 0.5rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    th, td { padding: 0.6rem 0.7rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    tr:hover td { background: rgba(30, 41, 59, 0.45); }
+    code { background: var(--bg); padding: 0.15rem 0.4rem; border-radius: 5px; font-size: 0.84em; color: var(--blue); }
+    .pill {
+      display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 700;
+    }
+    .tier-1 { background: rgba(56, 189, 248, 0.16); color: var(--blue); border: 1px solid rgba(56, 189, 248, 0.4); }
+    .tier-2 { background: rgba(251, 191, 36, 0.15); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.4); }
+    .tier-3 { background: rgba(251, 113, 133, 0.15); color: var(--rose); border: 1px solid rgba(251, 113, 133, 0.4); }
+    .ok { background: rgba(52, 211, 153, 0.16); color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.35); }
+    .fail { background: rgba(251, 113, 133, 0.16); color: var(--rose); border: 1px solid rgba(251, 113, 133, 0.35); }
+    .tie { background: rgba(148, 163, 184, 0.15); color: var(--muted); border: 1px solid rgba(148, 163, 184, 0.3); }
+    .fig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(430px, 1fr)); gap: 1rem; }
+    .fig-card { background: #fff; border-radius: 10px; padding: 0.65rem; border: 1px solid var(--border); }
+    .fig-card img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    .split-2 { display: grid; grid-template-columns: 1.05fr 1fr; gap: 1.2rem; }
+    @media (max-width: 960px) { .split-2 { grid-template-columns: 1fr; } .fig-grid { grid-template-columns: 1fr; } }
+    pre {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 0.85rem; overflow-x: auto; font-size: 0.82rem; color: #cbd5e1; margin: 0.5rem 0;
+    }
+    .trace-step {
+      border-left: 3px solid var(--indigo); padding: 0.5rem 0.85rem; margin: 0.6rem 0;
+      background: rgba(15, 23, 42, 0.75); border-radius: 0 8px 8px 0;
+    }
+    .status-line { font-size: 0.85rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-logo">SE</div>
+    <div>
+      <h1>StatEval Workbench</h1>
+      <small>Statistically Rigorous LLM Agent Evaluation Harness</small>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="overview">Overview &amp; Stats</button>
+    <button class="tab-btn" data-tab="playground">Live Playground</button>
+    <button class="tab-btn" data-tab="suite">Suite &amp; Verifier Audit</button>
+    <button class="tab-btn" data-tab="runs">Runs &amp; 10% Human Audit</button>
+  </nav>
+</header>
+
+<main>
+  <!-- TAB 1: OVERVIEW -->
+  <section id="tab-overview" class="panel active">
+    <div class="toolbar">
+      <div class="controls">
+        <label for="expSelect">Experiment</label>
+        <select id="expSelect"></select>
+        <label style="display:flex;align-items:center;gap:0.35rem;cursor:pointer;">
+          <input type="checkbox" id="resampleRunsToggle" /> Resample runs within task
+        </label>
+        <button class="btn secondary" id="reanalyzeBtn">Re-Analyze &amp; Refresh Charts</button>
+      </div>
+      <div class="status-line" id="overviewStatus">Loading experiments...</div>
+    </div>
+
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="card">
+      <h2>Interactive Cluster-Bootstrap Tiers (95% CI)</h2>
+      <div id="interactiveDotChart" style="width:100%;overflow-x:auto;"></div>
+    </div>
+
+    <div class="card">
+      <h2>Agent Summary Table</h2>
+      <div style="overflow-x:auto;">
+        <table id="summaryTable">
+          <thead>
+            <tr>
+              <th>Tier</th><th>Agent</th><th>Model</th><th>Pass Rate (95% CI)</th>
+              <th>pass@k</th><th>pass^k</th><th>Cost / Run</th><th>Cost / Success</th><th>Steps</th><th>Pareto</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Pairwise Significance Matrix (Paired Sign-Flip + Holm-Bonferroni)</h2>
+      <div style="overflow-x:auto;">
+        <table id="pairwiseTable">
+          <thead>
+            <tr>
+              <th>Agent A</th><th>Agent B</th><th>Diff (pp)</th><th>95% Paired CI</th>
+              <th>d<sub>z</sub></th><th>Raw p</th><th>Holm p</th><th>McNemar p</th><th>Result</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Generated Diagnostic Figures</h2>
+      <div class="fig-grid" id="figGrid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: PLAYGROUND -->
+  <section id="tab-playground" class="panel">
+    <div class="split-2">
+      <div class="card">
+        <h2>Test Any Task &amp; Agent Live</h2>
+        <div style="display:grid;gap:0.8rem;">
+          <div>
+            <label for="pgSuite">Task Suite</label><br />
+            <select id="pgSuite" style="width:100%;margin-top:0.25rem;"></select>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;">
+            <div>
+              <label for="pgSplit">Filter Split</label><br />
+              <select id="pgSplit" style="width:100%;margin-top:0.25rem;">
+                <option value="">All splits</option>
+                <option value="dev">dev</option>
+                <option value="test">test</option>
+              </select>
+            </div>
+            <div>
+              <label for="pgCategory">Filter Category</label><br />
+              <select id="pgCategory" style="width:100%;margin-top:0.25rem;">
+                <option value="">All categories</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="pgTask">Task</label><br />
+            <select id="pgTask" style="width:100%;margin-top:0.25rem;"></select>
+          </div>
+          <div id="pgTaskInfo" class="card" style="background:var(--bg);margin:0;"></div>
+          <div>
+            <label for="pgAgent">Agent Configuration</label><br />
+            <select id="pgAgent" style="width:100%;margin-top:0.25rem;"></select>
+          </div>
+          <div>
+            <label for="pgApiKey">Optional API Key (used only for this request, never stored)</label><br />
+            <input id="pgApiKey" type="password" placeholder="Leave blank to use env var or MockAgent" style="width:100%;margin-top:0.25rem;" />
+          </div>
+          <div class="controls">
+            <label for="pgAttempt">Attempt #</label>
+            <input id="pgAttempt" type="number" min="1" max="20" value="1" style="width:80px;" />
+            <button class="btn" id="pgRunBtn">Run Agent &amp; Verify</button>
+            <span class="status-line" id="pgStatus"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Verification Verdict &amp; Execution Trace</h2>
+        <div id="pgResultBox">
+          <p class="status-line">Select a task and agent on the left, then click <strong>Run Agent &amp; Verify</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SUITE AUDIT -->
+  <section id="tab-suite" class="panel">
+    <div class="toolbar">
+      <div class="controls">
+        <label for="auditSuiteSelect">Suite</label>
+        <select id="auditSuiteSelect"></select>
+        <button class="btn" id="runSuiteAuditBtn">Run 3-Stage Verifier Audit</button>
+      </div>
+      <div class="status-line" id="suiteAuditSummary">Checks Oracle Pass + No-Op Fail + Mutant Rejection + SQL vs. Pandas Match</div>
+    </div>
+    <div class="card">
+      <div style="overflow-x:auto;">
+        <table id="suiteAuditTable">
+          <thead>
+            <tr>
+              <th>Task ID</th><th>Split</th><th>Category</th><th>Difficulty</th>
+              <th>Oracle</th><th>No-Op Fail</th><th>Mutants Fail</th><th>SQL Match</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: RUNS & HUMAN AUDIT -->
+  <section id="tab-runs" class="panel">
+    <div class="card">
+      <h2>10% Human Verifier Audit Workbench</h2>
+      <div class="toolbar" style="margin-bottom:0.85rem;">
+        <div class="status-line" id="humanAuditStats">Select an experiment in Overview to inspect or annotate its 10% review sheet.</div>
+        <button class="btn secondary" id="refreshAuditBtn">Load / Generate 10% Sample</button>
+      </div>
+      <div style="overflow-x:auto;max-height:360px;">
+        <table id="humanAuditTable">
+          <thead>
+            <tr>
+              <th>Agent</th><th>Task</th><th>Category</th><th>Verdict</th><th>Reason &amp; Final Answer</th><th>Review</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Raw RunRecord Explorer</h2>
+      <div class="controls" style="margin-bottom:0.85rem;">
+        <select id="runAgentFilter"><option value="">All agents</option></select>
+        <select id="runStatusFilter">
+          <option value="">All statuses</option>
+          <option value="passed">Passed</option>
+          <option value="failed">Failed</option>
+          <option value="infra_error">Infra Error (Excluded)</option>
+        </select>
+        <button class="btn secondary" id="filterRunsBtn">Apply Filter</button>
+        <span class="status-line" id="runsCount"></span>
+      </div>
+      <div style="overflow-x:auto;max-height:420px;">
+        <table id="runsTable">
+          <thead>
+            <tr><th>Agent</th><th>Task</th><th>Att</th><th>Outcome</th><th>Cost</th><th>Steps</th><th>Reason</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const STATE = {
+  meta: null,
+  experiments: [],
+  currentExpId: null,
+  currentExpData: null,
+  tasks: [],
+};
+
+const TIER_COLORS = ["#38bdf8", "#fbbf24", "#fb7185", "#a78bfa"];
+
+function esc(str) {
+  return String(str ?? "").replace(/[&<>"']/g, s => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[s]));
+}
+
+function fmtPct(v) {
+  if (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) return "N/A";
+  return `${(Number(v) * 100).toFixed(1)}%`;
+}
+
+// Tabs
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+  });
+});
+
+async function fetchJSON(url, opts) {
+  const r = await fetch(url, opts);
+  if (!r.ok) {
+    const msg = await r.text();
+    throw new Error(msg || `HTTP ${r.status}`);
+  }
+  return r.json();
+}
+
+function renderInteractiveDotChart(summary, meta) {
+  const container = document.getElementById("interactiveDotChart");
+  if (!summary || !summary.length) {
+    container.innerHTML = "<p class='status-line'>No summary rows.</p>";
+    return;
+  }
+  const rows = [...summary].sort((a, b) => a.mean_pass_rate - b.mean_pass_rate);
+  const w = 780, left = 195, right = 130, rowH = 44, top = 26, bottom = 36;
+  const h = top + rows.length * rowH + bottom;
+  const plotW = w - left - right;
+  const xPos = pct => left + (pct / 100) * plotW;
+
+  let svg = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;max-width:880px;height:auto;font-family:inherit;">`;
+  for (let t = 0; t <= 100; t += 20) {
+    const x = xPos(t);
+    svg += `<line x1="${x}" y1="${top}" x2="${x}" y2="${h - bottom}" stroke="#1e293b" stroke-width="1"/>`;
+    svg += `<text x="${x}" y="${h - 12}" fill="#94a3b8" font-size="11" text-anchor="middle">${t}%</text>`;
+  }
+  rows.forEach((r, i) => {
+    const y = top + i * rowH + rowH / 2;
+    const mean = r.mean_pass_rate * 100;
+    const lo = r.ci_low * 100;
+    const hi = r.ci_high * 100;
+    const color = TIER_COLORS[(Number(r.tier || 1) - 1) % TIER_COLORS.length];
+    svg += `<text x="${left - 12}" y="${y + 4}" fill="#e2e8f0" font-size="12" font-weight="600" text-anchor="end">${esc(r.agent_id)}</text>`;
+    svg += `<line x1="${xPos(lo)}" y1="${y}" x2="${xPos(hi)}" y2="${y}" stroke="${color}" stroke-width="3"/>`;
+    svg += `<line x1="${xPos(lo)}" y1="${y - 6}" x2="${xPos(lo)}" y2="${y + 6}" stroke="${color}" stroke-width="2"/>`;
+    svg += `<line x1="${xPos(hi)}" y1="${y - 6}" x2="${xPos(hi)}" y2="${y + 6}" stroke="${color}" stroke-width="2"/>`;
+    svg += `<circle cx="${xPos(mean)}" cy="${y}" r="6" fill="${color}"><title>${esc(r.agent_id)}: ${mean.toFixed(1)}% [${lo.toFixed(1)}%, ${hi.toFixed(1)}%]</title></circle>`;
+    svg += `<text x="${xPos(hi) + 10}" y="${y + 4}" fill="#cbd5e1" font-size="11">${mean.toFixed(1)}% [${lo.toFixed(1)}, ${hi.toFixed(1)}]</text>`;
+  });
+  svg += `</svg>`;
+  container.innerHTML = svg;
+}
+
+async function loadExperiment(expId) {
+  STATE.currentExpId = expId;
+  document.getElementById("overviewStatus").textContent = `Loading ${expId}...`;
+  const data = await fetchJSON(`/api/experiments/${encodeURIComponent(expId)}`);
+  STATE.currentExpData = data;
+  document.getElementById("overviewStatus").textContent =
+    `Experiment: ${data.experiment_id} | B=${data.n_boot} | R=${data.n_perm} | alpha=${data.alpha}`;
+
+  const auditStr = data.audit && data.audit.reviewed_count > 0
+    ? `${(data.audit.error_rate * 100).toFixed(2)}% [${(data.audit.ci_low * 100).toFixed(2)}%, ${(data.audit.ci_high * 100).toFixed(2)}%]`
+    : "Not reviewed yet";
+
+  document.getElementById("kpiGrid").innerHTML = `
+    <div class="card" style="margin:0;"><div class="kpi-label">Design Matrix</div><div class="kpi-val">${data.n_tasks} × ${data.runs_per_task}</div><div class="kpi-sub">${data.total_records} total records</div></div>
+    <div class="card" style="margin:0;"><div class="kpi-label">Infra Errors Excluded</div><div class="kpi-val">${data.total_infra_errors}</div><div class="kpi-sub">Never counted as failures</div></div>
+    <div class="card" style="margin:0;"><div class="kpi-label">Statistical Tiers</div><div class="kpi-val">${(data.tiers || []).length}</div><div class="kpi-sub">Holm-Bonferroni corrected</div></div>
+    <div class="card" style="margin:0;"><div class="kpi-label">Verifier Error (10% Audit)</div><div class="kpi-val" style="font-size:1.15rem;">${auditStr}</div><div class="kpi-sub">95% Wilson CI</div></div>
+  `;
+
+  renderInteractiveDotChart(data.summary, data);
+
+  const maxK = data.max_k;
+  const sBody = document.querySelector("#summaryTable tbody");
+  sBody.innerHTML = (data.summary || []).map(r => `
+    <tr>
+      <td><span class="pill tier-${r.tier}">Tier ${r.tier}</span></td>
+      <td><code>${esc(r.agent_id)}</code></td>
+      <td><code>${esc(r.model)}</code></td>
+      <td><strong>${fmtPct(r.mean_pass_rate)}</strong> [${(r.ci_low * 100).toFixed(1)}, ${(r.ci_high * 100).toFixed(1)}]</td>
+      <td>${fmtPct(r[`pass_at_${maxK}`])}</td>
+      <td>${fmtPct(r[`pass_hat_${maxK}`])}</td>
+      <td>$${Number(r.mean_cost_usd).toFixed(4)}</td>
+      <td>${Number(r.cost_per_success_usd) < 1e6 ? "$" + Number(r.cost_per_success_usd).toFixed(4) : "∞"}</td>
+      <td>${Number(r.mean_steps).toFixed(2)}</td>
+      <td>${r.is_pareto_optimal ? '<span class="pill ok">Pareto ★</span>' : '<span class="pill tie">—</span>'}</td>
+    </tr>
+  `).join("");
+
+  const pBody = document.querySelector("#pairwiseTable tbody");
+  pBody.innerHTML = (data.pairwise || []).map(r => `
+    <tr>
+      <td><code>${esc(r.agent_a)}</code></td>
+      <td><code>${esc(r.agent_b)}</code></td>
+      <td>${Number(r.diff_pct_pts) >= 0 ? "+" : ""}${Number(r.diff_pct_pts).toFixed(1)}</td>
+      <td>[${(r.ci_low * 100).toFixed(1)}, ${(r.ci_high * 100).toFixed(1)}]</td>
+      <td>${Number(r.standardized_effect).toFixed(2)}</td>
+      <td>${Number(r.raw_p).toFixed(4)}</td>
+      <td><strong>${Number(r.holm_p).toFixed(4)}</strong></td>
+      <td>${Number.isNaN(Number(r.mcnemar_att1_p)) ? "N/A" : Number(r.mcnemar_att1_p).toFixed(4)}</td>
+      <td>${r.significant_holm ? '<span class="pill ok">Significant</span>' : '<span class="pill tie">Statistical Tie</span>'}</td>
+    </tr>
+  `).join("");
+
+  const figGrid = document.getElementById("figGrid");
+  const figs = Object.entries(data.figures || {});
+  figGrid.innerHTML = figs.length
+    ? figs.map(([name, url]) => `<div class="fig-card"><img src="${url}?t=${Date.now()}" alt="${esc(name)}" /></div>`).join("")
+    : `<p class="status-line">No figures rendered yet. Click "Re-Analyze &amp; Refresh Charts".</p>`;
+
+  // Update runs filter dropdown & reload runs + audit
+  const runAgentSel = document.getElementById("runAgentFilter");
+  runAgentSel.innerHTML = `<option value="">All agents</option>` +
+    (data.summary || []).map(r => `<option value="${esc(r.agent_id)}">${esc(r.agent_id)}</option>`).join("");
+  await Promise.all([loadRuns(), loadAuditSheet()]);
+}
+
+async function loadRuns() {
+  if (!STATE.currentExpId) return;
+  const agent = document.getElementById("runAgentFilter").value;
+  const status = document.getElementById("runStatusFilter").value;
+  const data = await fetchJSON(`/api/experiments/${encodeURIComponent(STATE.currentExpId)}/runs?agent_id=${encodeURIComponent(agent)}&status=${encodeURIComponent(status)}&limit=100`);
+  document.getElementById("runsCount").textContent = `Showing ${data.rows.length} of ${data.total_matching} matching runs`;
+  const tbody = document.querySelector("#runsTable tbody");
+  tbody.innerHTML = data.rows.map(r => {
+    const badge = r.infra_error
+      ? '<span class="pill tier-2">INFRA ERR</span>'
+      : (r.passed === true ? '<span class="pill ok">PASS</span>' : '<span class="pill fail">FAIL</span>');
+    return `<tr>
+      <td><code>${esc(r.agent_id)}</code></td>
+      <td><code>${esc(r.task_id)}</code></td>
+      <td>${esc(r.attempt)}</td>
+      <td>${badge}</td>
+      <td>$${Number(r.cost_usd || 0).toFixed(5)}</td>
+      <td>${esc(r.steps)}</td>
+      <td style="max-width:440px;word-break:break-word;">${esc(r.verdict_reason)}</td>
+    </tr>`;
+  }).join("");
+}
+
+async function loadAuditSheet() {
+  if (!STATE.currentExpId) return;
+  try {
+    const data = await fetchJSON(`/api/experiments/${encodeURIComponent(STATE.currentExpId)}/audit`);
+    const s = data.summary;
+    const rateTxt = s.reviewed_count > 0
+      ? `Reviewed ${s.reviewed_count} verdicts | Errors: ${s.errors} (FP: ${s.false_passes}, FN: ${s.false_fails}) | Error Rate: ${(s.error_rate * 100).toFixed(2)}% [95% Wilson CI: ${(s.ci_low * 100).toFixed(2)}%, ${(s.ci_high * 100).toFixed(2)}%]`
+      : `Loaded ${data.rows.length} sampled verdicts (none reviewed yet).`;
+    document.getElementById("humanAuditStats").textContent = rateTxt;
+    const tbody = document.querySelector("#humanAuditTable tbody");
+    tbody.innerHTML = data.rows.map(r => {
+      const agreed = String(r.human_agrees).toLowerCase();
+      return `<tr>
+        <td><code>${esc(r.agent_id)}</code></td>
+        <td><code>${esc(r.task_id)}</code> #${esc(r.attempt)}</td>
+        <td>${esc(r.category)}</td>
+        <td>${String(r.passed) === "True" || r.passed === true ? '<span class="pill ok">PASS</span>' : '<span class="pill fail">FAIL</span>'}</td>
+        <td style="max-width:460px;">
+          <div style="font-size:0.8rem;color:var(--muted);">${esc(r.verdict_reason)}</div>
+          <code style="display:block;margin-top:0.25rem;white-space:pre-wrap;word-break:break-word;">${esc(String(r.final_answer).slice(0, 260))}</code>
+        </td>
+        <td style="white-space:nowrap;">
+          <button class="btn good" style="padding:0.28rem 0.55rem;font-size:0.75rem;" onclick="submitAudit('${esc(r.run_id)}', true, 'none')">Agree</button>
+          <button class="btn bad" style="padding:0.28rem 0.55rem;font-size:0.75rem;" onclick="submitAudit('${esc(r.run_id)}', false, 'disagree')">Disagree</button>
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:0.25rem;">${agreed ? "Marked: " + esc(r.human_agrees) : "Pending"}</div>
+        </td>
+      </tr>`;
+    }).join("");
+  } catch (e) {
+    document.getElementById("humanAuditStats").textContent = e.message;
+  }
+}
+
+window.submitAudit = async function(runId, agrees, errType) {
+  await fetchJSON(`/api/experiments/${encodeURIComponent(STATE.currentExpId)}/audit`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ run_id: runId, human_agrees: agrees, error_type: errType, reviewer_notes: "Reviewed in StatEval UI" }),
+  });
+  await loadAuditSheet();
+};
+
+async function loadSuiteTasks(suiteName) {
+  STATE.tasks = await fetchJSON(`/api/suites/${encodeURIComponent(suiteName)}/tasks`);
+  const cats = [...new Set(STATE.tasks.map(t => t.category))].sort();
+  document.getElementById("pgCategory").innerHTML = `<option value="">All categories</option>` +
+    cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  filterPlaygroundTasks();
+}
+
+function filterPlaygroundTasks() {
+  const split = document.getElementById("pgSplit").value;
+  const cat = document.getElementById("pgCategory").value;
+  const filtered = STATE.tasks.filter(t => (!split || t.split === split) && (!cat || t.category === cat));
+  const sel = document.getElementById("pgTask");
+  sel.innerHTML = filtered.map(t => `<option value="${esc(t.id)}">${esc(t.id)} (${esc(t.split)} · ${esc(t.category)} · ${esc(t.difficulty)})</option>`).join("");
+  renderSelectedTaskInfo();
+}
+
+function renderSelectedTaskInfo() {
+  const id = document.getElementById("pgTask").value;
+  const t = STATE.tasks.find(x => x.id === id);
+  const box = document.getElementById("pgTaskInfo");
+  if (!t) { box.innerHTML = ""; return; }
+  box.innerHTML = `
+    <div style="font-weight:600;margin-bottom:0.35rem;">${esc(t.question)}</div>
+    <div class="status-line">Type: <code>${esc(t.answer_type)}</code> | Tolerance: <code>${esc(t.tolerance)}</code> | Expected: <code>${esc(JSON.stringify(t.acceptable_answers || t.expected))}</code></div>
+  `;
+}
+
+async function runPlayground() {
+  const btn = document.getElementById("pgRunBtn");
+  const status = document.getElementById("pgStatus");
+  btn.disabled = true;
+  status.textContent = "Executing agent & verifier...";
+  try {
+    const res = await fetchJSON("/api/playground/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        suite: document.getElementById("pgSuite").value,
+        task_id: document.getElementById("pgTask").value,
+        agent_config: document.getElementById("pgAgent").value,
+        api_key: document.getElementById("pgApiKey").value || null,
+        attempt: Number(document.getElementById("pgAttempt").value || 1),
+      }),
+    });
+    const tracesHtml = (res.trace || []).map((tr, idx) => `
+      <div class="trace-step">
+        <strong>Step ${esc(tr.step ?? idx + 1)}</strong> ${tr.tool ? `<code>${esc(tr.tool)}</code>` : `<code>${esc(tr.event || "model")}</code>`}
+        ${tr.sql ? `<pre>${esc(tr.sql)}</pre>` : ""}
+        ${tr.output ? `<pre>${esc(tr.output)}</pre>` : ""}
+        ${tr.text ? `<pre>${esc(tr.text)}</pre>` : ""}
+        ${tr.p_success !== undefined ? `<div class="status-line">Mock latent p_success=${esc(tr.p_success)}, roll=${esc(tr.passed)}</div>` : ""}
+      </div>
+    `).join("");
+
+    document.getElementById("pgResultBox").innerHTML = `
+      <div style="display:flex;gap:0.6rem;align-items:center;flex-wrap:wrap;margin-bottom:0.75rem;">
+        ${res.passed ? '<span class="pill ok">VERDICT: PASS</span>' : '<span class="pill fail">VERDICT: FAIL</span>'}
+        ${res.db_integrity_ok ? '<span class="pill ok">DB SHA-256 Unchanged</span>' : '<span class="pill fail">DB Mutated!</span>'}
+        <code>${esc(res.agent_id)} (${esc(res.model)})</code>
+      </div>
+      <div class="status-line" style="margin-bottom:0.6rem;">${esc(res.verdict_reason)}</div>
+      <div class="kpi-grid" style="margin-bottom:0.8rem;">
+        <div class="card" style="margin:0;padding:0.7rem;"><div class="kpi-label">Steps / Latency</div><div class="kpi-val" style="font-size:1.1rem;">${res.steps} / ${res.latency_s}s</div></div>
+        <div class="card" style="margin:0;padding:0.7rem;"><div class="kpi-label">Tokens (In / Out)</div><div class="kpi-val" style="font-size:1.1rem;">${res.input_tokens} / ${res.output_tokens}</div></div>
+        <div class="card" style="margin:0;padding:0.7rem;"><div class="kpi-label">Cost</div><div class="kpi-val" style="font-size:1.1rem;">$${Number(res.cost_usd).toFixed(5)}</div></div>
+      </div>
+      <div><strong>Agent Final JSON:</strong><pre>${esc(res.final_answer)}</pre></div>
+      <div><strong>Execution Trace:</strong>${tracesHtml || '<p class="status-line">No tool trace recorded.</p>'}</div>
+    `;
+    status.textContent = "Done.";
+  } catch (err) {
+    document.getElementById("pgResultBox").innerHTML = `<span class="pill fail">ERROR</span><pre>${esc(err.message)}</pre>`;
+    status.textContent = "Failed.";
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function runSuiteAudit() {
+  const suite = document.getElementById("auditSuiteSelect").value;
+  const summaryEl = document.getElementById("suiteAuditSummary");
+  summaryEl.textContent = `Auditing ${suite}...`;
+  const rep = await fetchJSON(`/api/suites/${encodeURIComponent(suite)}/validate`, { method: "POST" });
+  const tasks = await fetchJSON(`/api/suites/${encodeURIComponent(suite)}/tasks`);
+  const byId = Object.fromEntries(tasks.map(t => [t.id, t]));
+  summaryEl.textContent = `Suite ${suite}: ${rep.passed_tasks}/${rep.total_tasks} tasks passed all oracle, no-op, mutant, and SQL cross-checks.`;
+
+  document.querySelector("#suiteAuditTable tbody").innerHTML = rep.results.map(r => {
+    const meta = byId[r.task_id] || {};
+    return `<tr>
+      <td><code>${esc(r.task_id)}</code></td>
+      <td>${esc(meta.split || "")}</td>
+      <td>${esc(meta.category || "")}</td>
+      <td>${esc(meta.difficulty || "")}</td>
+      <td>${r.oracle_passed ? '<span class="pill ok">PASS</span>' : '<span class="pill fail">FAIL</span>'}</td>
+      <td>${r.noop_failed ? '<span class="pill ok">PASS</span>' : '<span class="pill fail">FAIL</span>'}</td>
+      <td>${r.mutants_failed ? '<span class="pill ok">PASS</span>' : '<span class="pill fail">FAIL</span>'}</td>
+      <td>${r.sql_matches_expected === null ? '<span class="pill tie">N/A</span>' : (r.sql_matches_expected ? '<span class="pill ok">PASS</span>' : '<span class="pill fail">FAIL</span>')}</td>
+      <td>${r.ok ? '<span class="pill ok">OK</span>' : `<span class="pill fail">${esc(r.errors.join("; "))}</span>`}</td>
+    </tr>`;
+  }).join("");
+}
+
+async function init() {
+  const [meta, exps] = await Promise.all([fetchJSON("/api/meta"), fetchJSON("/api/experiments")]);
+  STATE.meta = meta;
+  STATE.experiments = exps;
+
+  const expSel = document.getElementById("expSelect");
+  expSel.innerHTML = exps.map(e => `<option value="${esc(e.id)}">${esc(e.id)} (${e.n_tasks} tasks × ${e.runs_per_task} runs)</option>`).join("");
+  expSel.addEventListener("change", () => loadExperiment(expSel.value));
+
+  document.getElementById("reanalyzeBtn").addEventListener("click", async () => {
+    const btn = document.getElementById("reanalyzeBtn");
+    btn.disabled = true;
+    document.getElementById("overviewStatus").textContent = "Re-running bootstrap & plots...";
+    try {
+      await fetchJSON(`/api/experiments/${encodeURIComponent(STATE.currentExpId)}/reanalyze`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          n_boot: 3000,
+          n_perm: 3000,
+          resample_runs: document.getElementById("resampleRunsToggle").checked,
+        }),
+      });
+      await loadExperiment(STATE.currentExpId);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  const pgSuite = document.getElementById("pgSuite");
+  const auditSuite = document.getElementById("auditSuiteSelect");
+  const suiteOpts = meta.suites.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+  pgSuite.innerHTML = suiteOpts;
+  auditSuite.innerHTML = suiteOpts;
+
+  document.getElementById("pgAgent").innerHTML = meta.agent_configs.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join("");
+  pgSuite.addEventListener("change", () => loadSuiteTasks(pgSuite.value));
+  document.getElementById("pgSplit").addEventListener("change", filterPlaygroundTasks);
+  document.getElementById("pgCategory").addEventListener("change", filterPlaygroundTasks);
+  document.getElementById("pgTask").addEventListener("change", renderSelectedTaskInfo);
+  document.getElementById("pgRunBtn").addEventListener("click", runPlayground);
+  document.getElementById("runSuiteAuditBtn").addEventListener("click", runSuiteAudit);
+  document.getElementById("filterRunsBtn").addEventListener("click", loadRuns);
+  document.getElementById("refreshAuditBtn").addEventListener("click", loadAuditSheet);
+
+  if (exps.length) await loadExperiment(exps[0].id);
+  if (meta.suites.length) await loadSuiteTasks(meta.suites[0]);
+}
+
+init();
+</script>
+</body>
+</html>
