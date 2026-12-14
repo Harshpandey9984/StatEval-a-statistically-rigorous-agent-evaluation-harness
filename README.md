@@ -58,9 +58,9 @@ stateval run --config configs/experiment.example.yaml --budget-usd 50
 
 ---
 
-## Benchmark Results (`exp_sim`: 4 Agents × 37 Test Tasks × 5 Runs = 740 Runs)
+## Simulated Benchmark Demo (`exp_sim`: 4 Mock Profiles × 37 Test Tasks × 5 Runs = 740 Runs)
 
-> **Transparency Note:** Because no live LLM API key was configured during initial repository build, the committed `results/raw/exp_sim` dataset executes the full StatEval pipeline (async interleaved scheduler, deterministic SQL/set/refusal verifiers, append-only JSONL store, pricing, and 74-row human audit) using calibrated `MockAgent` profiles. All methodology, formulas, CI tests, and real-adapter pipelines are verified end-to-end.
+> **Transparency Note:** The committed `results/raw/exp_sim` dataset exercises the end-to-end StatEval pipeline (async interleaved scheduler, deterministic SQL/set/refusal verifiers, append-only JSONL store, pricing, and statistics engine) using **calibrated `MockAgent` profiles**, **not live LLM model calls**. Treat these numbers strictly as a deterministic harness demonstration, not real model performance. To run live LLM evaluations, supply `GEMINI_API_KEY` or `ANTHROPIC_API_KEY` via `configs/experiment_gemini.yaml` or `configs/experiment.example.yaml`.
 
 | Tier | Agent | Model | Pass Rate (95% CI) | pass@5 | pass^5 | Cost / Run | Cost / Success | Pareto |
 | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -76,7 +76,7 @@ See the full auto-generated report in [`docs/results/exp_sim.md`](docs/results/e
 1. **Unadjusted $p$-values mislead; Holm correction exposes statistical ties:** `sim-a1-selfcorrect` (80.5%) leads `sim-a3-small-model` (69.7%) by +10.8 pp with raw sign-flip $p = 0.0218$, but after Holm-Bonferroni correction across 6 pairwise comparisons $p_{\text{Holm}} = 0.0654$—placing all three tool-using agents in **Tier 1**, while `sim-a3-small-model` is **4.1× cheaper per run** on the Pareto frontier. Classical power analysis indicates **74 tasks** are needed for 80% power on a 10 pp gap.
 2. **Capability (`pass@5`) overstates production reliability (`pass^5`):** `sim-a1-selfcorrect` solves **100.0%** of tasks at least once in 5 tries (`pass@5`), yet succeeds all 5 times (`pass^5`) on only **51.4%** of tasks—a **48.6 pp reliability gap**, with **78.5%** of variance attributable to run-to-run noise (`1 - ICC`).
 3. **Naive pooled bootstrap severely under-covers:** In Monte Carlo validation (`scripts/generate_simulation_figure.py`), cluster bootstrap maintained **93.5%–93.8%** coverage for 95% CIs across ICC regimes, while naive pooled bootstrap fell to **76.8%** under high task heterogeneity.
-4. **Audited verifiers:** All **52/52** tasks passed automated oracle, no-op, mutant, and SQL-vs-pandas checks (`stateval validate-suite`), and a 10% stratified human review of 74 verdicts yielded **0.00% estimated verifier error** (95% Wilson CI: `[0.00%, 4.93%]`).
+4. **Automated verifier audits:** All **52/52** `data_analysis` tasks passed automated 3-stage checks (`stateval validate-suite`: oracle 100% pass, no-op 100% fail, mutant rejection, and SQL-vs-pandas cross-check), and [`scripts/review_sample.py`](scripts/review_sample.py) generated the 74-row 10% sample sheet ([`audit_sheet.csv`](results/processed/exp_sim/audit_sheet.csv)) ready for human review of live LLM runs.
 
 ---
 

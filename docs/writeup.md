@@ -33,9 +33,9 @@ Instead of comparing two agents with unpaired intervals, StatEval computes per-t
 
 ---
 
-## Concrete Findings from Our Calibrated 4-Agent Benchmark (`exp_sim`)
+## Concrete Findings from Our Calibrated 4-Agent Simulation (`exp_sim`)
 
-Running 4 calibrated configurations × 37 held-out `test` tasks × 5 runs (740 runs total; 0 infrastructure errors; 74/74 audited verdicts verified with 0.00% error rate, 95% Wilson CI [0.00%, 4.93%]) surfaced two findings a single-run leaderboard completely misses:
+Running 4 calibrated `MockAgent` configurations × 37 held-out `test` tasks × 5 runs (740 simulated runs total; 0 infrastructure errors; 52/52 tasks passing automated oracle, no-op, mutant, and SQL-vs-pandas verification) demonstrates two statistical phenomena a single-run leaderboard completely misses:
 
 1. **A 10.8-point leaderboard lead wasn't statistically separable on 37 tasks—and the cheaper model sat on the Pareto frontier.**  
    `sim-a1-selfcorrect` scored **80.5%** [72.4%, 88.1%] vs. `sim-a3-small-model` at **69.7%** [60.0%, 78.9%]. Before multiplicity correction, the paired test gave $p = 0.0218$; after Holm-Bonferroni correction across 6 comparisons, $p_{\text{Holm}} = 0.0654$—placing `sim-a1-selfcorrect`, `sim-a2-no-selfcorrect` (78.9%), and `sim-a3-small-model` (69.7%) in the **same Tier 1**, while `sim-a3-small-model` cost **4.1× less per run** (\$0.0050 vs. \$0.0205). Power analysis showed that reliably separating a 10 pp difference at 80% power requires **74 tasks**, not 37.
@@ -46,7 +46,7 @@ Running 4 calibrated configurations × 37 held-out `test` tasks × 5 runs (740 r
 
 ## What's Next
 
-The full codebase—including real Anthropic and LangGraph SQL analyst adapters, 52 dual-verified SQLite tasks, a Phase 2 Docker code-fix scaffold, 52 unit/property/integration tests, and full Monte Carlo simulations—is open source and ready to run on your own LLM agents with a single command:
+The full codebase—including native Google Gemini and Anthropic/LangGraph SQL analyst adapters, 52 dual-verified SQLite tasks, a Phase 2 Docker code-fix scaffold, an interactive FastAPI workbench, 57 unit/property/integration tests, and full Monte Carlo simulations—is open source and ready to run on your own LLM agents:
 
 ```bash
 stateval run --config configs/experiment.example.yaml --budget-usd 50

@@ -31,15 +31,7 @@
     "n_for_10pt_80power": 74,
     "n_for_15pt_80power": 33
   },
-  "audit": {
-    "reviewed_count": 74,
-    "errors": 0,
-    "false_passes": 0,
-    "false_fails": 0,
-    "error_rate": 0.0,
-    "ci_low": 0.0,
-    "ci_high": 0.04934977939638607
-  },
+  "audit": null,
   "summary": [
     {
       "agent_id": "sim-a1-selfcorrect",

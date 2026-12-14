@@ -74,9 +74,12 @@ def _make_mutants(task: Task) -> list[tuple[str, AgentResult, str | None, str | 
     mutants: list[tuple[str, AgentResult, str | None, str | None]] = []
 
     if task.answer_type == AnswerType.NUMERIC:
-        base = coerce_float(
-            task.expected if task.expected is not None else task.acceptable_answers[0]
-        )  # type: ignore[index]
+        raw_base = (
+            task.expected
+            if task.expected is not None
+            else (task.acceptable_answers[0] if task.acceptable_answers else None)
+        )
+        base = coerce_float(raw_base)
         assert base is not None
         delta = max(abs(base) * 0.05, task.tolerance * 10.0, 1.0)
         for label, val in [
@@ -238,9 +241,12 @@ def _verify_reference_sql(task: Task) -> tuple[bool | None, str | None]:
 
     if task.answer_type == AnswerType.NUMERIC:
         val = coerce_float(rows[0][0])
-        exp = coerce_float(
-            task.expected if task.expected is not None else task.acceptable_answers[0]
-        )  # type: ignore[index]
+        raw_exp = (
+            task.expected
+            if task.expected is not None
+            else (task.acceptable_answers[0] if task.acceptable_answers else None)
+        )
+        exp = coerce_float(raw_exp)
         if val is None or exp is None:
             return False, f"non-numeric SQL result {rows[0][0]!r}"
         if abs(val - exp) > task.tolerance + 1e-9:

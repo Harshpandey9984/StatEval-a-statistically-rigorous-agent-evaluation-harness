@@ -71,7 +71,8 @@ def test_ui_routes_and_playground(repo_root: Path) -> None:
     assert pg["db_integrity_ok"] is True
     assert isinstance(pg["passed"], bool)
 
-    # 6. 10% Audit summary
+    # 6. 10% Audit sheet endpoint
     r_aud = client.get("/api/experiments/exp_sim/audit")
     assert r_aud.status_code == 200
-    assert r_aud.json()["summary"]["reviewed_count"] == 74
+    assert len(r_aud.json()["rows"]) == 74
+    assert r_aud.json()["summary"]["reviewed_count"] == 0

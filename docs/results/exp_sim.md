@@ -103,9 +103,7 @@ Comparing `sim-a1-selfcorrect` vs. `sim-a0-baseline`:
 
 ## 9. Verifier Audit
 
-- **Human Review Sample:** 74 verdicts reviewed
-- **Observed Disagreements:** 0 (false passes: 0, false fails: 0)
-- **Estimated Verifier Error Rate:** **0.00%** (95% Wilson CI: [0.00%, 4.93%])
+- No human review audit CSV attached to this report yet. Run `stateval audit --results <raw_dir> --sample 0.1` to generate the review sheet, then pass `--audit` to `stateval analyze`.
 
 
 ---

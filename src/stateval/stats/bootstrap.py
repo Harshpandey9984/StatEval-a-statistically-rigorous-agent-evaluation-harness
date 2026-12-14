@@ -102,10 +102,10 @@ def cluster_bootstrap_ci(
             valid_per_task = [row[~np.isnan(row)] for row in valid_mat]
             boot_means = np.empty(n_boot, dtype=float)
             for b in range(n_boot):
-                t_ids = local_rng.integers(0, m, size=m)
+                t_ids = np.asarray(local_rng.integers(0, m, size=m), dtype=int).tolist()
                 t_means = np.empty(m, dtype=float)
                 for j, tid in enumerate(t_ids):
-                    arr = valid_per_task[int(tid)]
+                    arr = valid_per_task[tid]
                     r_ids = local_rng.integers(0, arr.size, size=arr.size)
                     t_means[j] = float(arr[r_ids].mean())
                 boot_means[b] = float(t_means.mean())
