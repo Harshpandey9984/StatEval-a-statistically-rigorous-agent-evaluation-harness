@@ -33,6 +33,8 @@ DEFAULT_ANALYST_PROMPT = (
 
 def execute_readonly_sql(db_path: str, sql: str, max_rows: int = 50) -> str:
     """Safely execute a read-only SELECT/WITH query against SQLite."""
+    if not db_path or not db_path.strip():
+        return json.dumps({"error": "No SQLite database attached to this task."})
     cleaned = sql.strip().rstrip(";")
     if not cleaned:
         return json.dumps({"error": "Empty SQL query."})
@@ -43,7 +45,7 @@ def execute_readonly_sql(db_path: str, sql: str, max_rows: int = 50) -> str:
         return json.dumps({"error": "Only SELECT/WITH/EXPLAIN queries are allowed."})
 
     p = Path(db_path)
-    if not p.exists():
+    if not p.exists() or not p.is_file():
         return json.dumps({"error": f"Database file not found: {db_path}"})
 
     uri = f"file:{p.resolve().as_posix()}?mode=ro"

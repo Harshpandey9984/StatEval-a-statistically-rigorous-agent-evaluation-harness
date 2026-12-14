@@ -91,3 +91,7 @@ def test_readonly_sql_blocks_mutations(data_analysis_suite: Path) -> None:
     ]:
         err_res = json.loads(execute_readonly_sql(db, bad_sql))
         assert "error" in err_res
+
+    # Empty path or directory path must return clean JSON error instead of opening '.'
+    assert "error" in json.loads(execute_readonly_sql("", "SELECT 1"))
+    assert "error" in json.loads(execute_readonly_sql(str(data_analysis_suite), "SELECT 1"))

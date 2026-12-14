@@ -129,7 +129,10 @@ def create_app(repo_root: Path | None = None) -> FastAPI:
         )
         suites_dir = root / "suites"
         suites = (
-            [d.name for d in sorted(suites_dir.iterdir()) if d.is_dir() and (d / "tasks").exists()]
+            sorted(
+                [d.name for d in suites_dir.iterdir() if d.is_dir() and (d / "tasks").exists()],
+                key=lambda name: (0 if name == "data_analysis" else 1, name),
+            )
             if suites_dir.exists()
             else []
         )
@@ -310,6 +313,14 @@ def create_app(repo_root: Path | None = None) -> FastAPI:
             }
 
         agent = build_agent(ac, oracle_answers=oracle_map)
+        if task.answer_type.value == "pytest" and ac.type.lower() != "mock":
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    f"Task {task.id!r} is a Phase 2 code_fix (pytest) task without a SQLite database. "
+                    "Switch Task Suite to 'data_analysis' to test SQL/Gemini agents, or use a MockAgent for code_fix."
+                ),
+            )
         pricing = load_pricing(root / "configs" / "pricing.yaml")
         db_before = file_sha256(task.database)
         ctx = RunContext(experiment_id="playground", attempt=req.attempt, seed=req.seed)

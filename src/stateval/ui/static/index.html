@@ -1015,7 +1015,13 @@ async function init() {
   pgSuite.innerHTML = suiteOpts;
   auditSuite.innerHTML = suiteOpts;
 
-  document.getElementById("pgAgent").innerHTML = meta.agent_configs.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join("");
+  const pgAgent = document.getElementById("pgAgent");
+  pgAgent.innerHTML = meta.agent_configs.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join("");
+  if (meta.agent_configs.includes("configs/agents/gemini_analyst_lite_selfcorrect.yaml")) {
+    pgAgent.value = "configs/agents/gemini_analyst_lite_selfcorrect.yaml";
+  } else if (meta.agent_configs.includes("configs/agents/sim_a1_selfcorrect.yaml")) {
+    pgAgent.value = "configs/agents/sim_a1_selfcorrect.yaml";
+  }
   pgSuite.addEventListener("change", () => loadSuiteTasks(pgSuite.value));
   document.getElementById("pgSplit").addEventListener("change", filterPlaygroundTasks);
   document.getElementById("pgCategory").addEventListener("change", filterPlaygroundTasks);

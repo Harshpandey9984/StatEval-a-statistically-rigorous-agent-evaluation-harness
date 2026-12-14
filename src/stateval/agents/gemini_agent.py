@@ -251,7 +251,7 @@ class GeminiToolAnalystAgent:
                     "contents": contents,
                     "generationConfig": gen_cfg,
                 }
-                if not sql_failed_without_recovery:
+                if db_path and not sql_failed_without_recovery:
                     payload["tools"] = tools_decl
 
                 data = await _post_generate_content(client, self.model, api_key, payload)
