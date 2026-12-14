@@ -41,8 +41,8 @@
         <td><code>{{ row.agent_id }}</code></td>
         <td><code>{{ row.model }}</code></td>
         <td><strong>{{ "%.1f"|format(row.mean_pass_rate * 100) }}%</strong> [{{ "%.1f"|format(row.ci_low * 100) }}, {{ "%.1f"|format(row.ci_high * 100) }}]</td>
-        <td>{{ "%.1f"|format(row["pass_at_" ~ meta.max_k] * 100) }}%</td>
-        <td>{{ "%.1f"|format(row["pass_hat_" ~ meta.max_k] * 100) }}%</td>
+        <td>{{ row["pass_at_" ~ meta.max_k] | pct }}</td>
+        <td>{{ row["pass_hat_" ~ meta.max_k] | pct }}</td>
         <td>${{ "%.4f"|format(row.mean_cost_usd) }}</td>
         <td>{% if row.cost_per_success_usd < 1000000 %}${{ "%.4f"|format(row.cost_per_success_usd) }}{% else %}&infin;{% endif %}</td>
         <td>{{ "%.2f"|format(row.mean_steps) }}</td>

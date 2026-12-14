@@ -13,7 +13,7 @@
 | Tier | Agent | Model | Pass Rate (95% CI) | pass@{{ meta.max_k }} | pass^{{ meta.max_k }} | Cost / Run | Cost / Success | Mean Steps | Mean Latency | Pareto |
 | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 {% for row in summary -%}
-| **Tier {{ row.tier }}** | `{{ row.agent_id }}` | `{{ row.model }}` | **{{ "%.1f"|format(row.mean_pass_rate * 100) }}%** [{{ "%.1f"|format(row.ci_low * 100) }}, {{ "%.1f"|format(row.ci_high * 100) }}] | {{ "%.1f"|format(row["pass_at_" ~ meta.max_k] * 100) }}% | {{ "%.1f"|format(row["pass_hat_" ~ meta.max_k] * 100) }}% | ${{ "%.4f"|format(row.mean_cost_usd) }} | {% if row.cost_per_success_usd < 1000000 %}${{ "%.4f"|format(row.cost_per_success_usd) }}{% else %}∞{% endif %} | {{ "%.2f"|format(row.mean_steps) }} | {{ "%.2f"|format(row.mean_latency_s) }}s | {{ "★" if row.is_pareto_optimal else "—" }} |
+| **Tier {{ row.tier }}** | `{{ row.agent_id }}` | `{{ row.model }}` | **{{ "%.1f"|format(row.mean_pass_rate * 100) }}%** [{{ "%.1f"|format(row.ci_low * 100) }}, {{ "%.1f"|format(row.ci_high * 100) }}] | {{ row["pass_at_" ~ meta.max_k] | pct }} | {{ row["pass_hat_" ~ meta.max_k] | pct }} | ${{ "%.4f"|format(row.mean_cost_usd) }} | {% if row.cost_per_success_usd < 1000000 %}${{ "%.4f"|format(row.cost_per_success_usd) }}{% else %}∞{% endif %} | {{ "%.2f"|format(row.mean_steps) }} | {{ "%.2f"|format(row.mean_latency_s) }}s | {{ "★" if row.is_pareto_optimal else "—" }} |
 {% endfor %}
 
 ![Tier Dot and Whisker Plot]({{ rel_fig_dir }}/tier_dot_whisker.png)
@@ -45,7 +45,7 @@
 | Agent | k=1 (pass@1 / pass^1) | k={{ meta.max_k }} pass@{{ meta.max_k }} | k={{ meta.max_k }} pass^{{ meta.max_k }} | Reliability Gap |
 | :--- | :---: | :---: | :---: | :---: |
 {% for row in summary -%}
-| `{{ row.agent_id }}` | {{ "%.1f"|format(row.mean_pass_rate * 100) }}% | {{ "%.1f"|format(row["pass_at_" ~ meta.max_k] * 100) }}% | {{ "%.1f"|format(row["pass_hat_" ~ meta.max_k] * 100) }}% | {{ "%.1f"|format((row["pass_at_" ~ meta.max_k] - row["pass_hat_" ~ meta.max_k]) * 100) }} pp |
+| `{{ row.agent_id }}` | {{ "%.1f"|format(row.mean_pass_rate * 100) }}% | {{ row["pass_at_" ~ meta.max_k] | pct }} | {{ row["pass_hat_" ~ meta.max_k] | pct }} | {% if row["pass_at_" ~ meta.max_k] == row["pass_at_" ~ meta.max_k] and row["pass_hat_" ~ meta.max_k] == row["pass_hat_" ~ meta.max_k] %}{{ "%.1f"|format((row["pass_at_" ~ meta.max_k] - row["pass_hat_" ~ meta.max_k]) * 100) }} pp{% else %}N/A{% endif %} |
 {% endfor %}
 
 ![pass@k vs pass^k curves]({{ rel_fig_dir }}/passk_curves.png)

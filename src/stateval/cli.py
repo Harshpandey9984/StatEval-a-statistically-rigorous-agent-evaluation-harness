@@ -192,14 +192,21 @@ def analyze_cmd(
     table.add_column(f"pass^{payload['max_k']}")
     table.add_column("Cost/Run")
 
+    def _fmt_pct(val: float | None) -> str:
+        import math
+
+        if val is None or (isinstance(val, float) and math.isnan(val)):
+            return "N/A"
+        return f"{val * 100:.1f}%"
+
     max_k = payload["max_k"]
     for row in payload["summary"]:
         table.add_row(
             str(row["tier"]),
             row["agent_id"],
             f"{row['mean_pass_rate'] * 100:.1f}% [{row['ci_low'] * 100:.1f}, {row['ci_high'] * 100:.1f}]",
-            f"{row[f'pass_at_{max_k}'] * 100:.1f}%",
-            f"{row[f'pass_hat_{max_k}'] * 100:.1f}%",
+            _fmt_pct(row[f"pass_at_{max_k}"]),
+            _fmt_pct(row[f"pass_hat_{max_k}"]),
             f"${row['mean_cost_usd']:.4f}",
         )
     console.print(table)

@@ -300,15 +300,24 @@ def plot_category_breakdown(cat_df: pd.DataFrame, out_dir: Path, meta: dict[str,
     return _save_both(fig, out_dir, "category_heatmap")
 
 
+def _safe_read_csv(path: Path) -> pd.DataFrame:
+    if not path.exists() or path.stat().st_size == 0:
+        return pd.DataFrame()
+    try:
+        return pd.read_csv(path)
+    except pd.errors.EmptyDataError:
+        return pd.DataFrame()
+
+
 def generate_all_plots(
     processed_dir: Path, figures_dir: Path, meta: dict[str, Any]
 ) -> dict[str, list[str]]:
     """Generate all standard report figures and return paths keyed by chart name."""
-    summary_df = pd.read_csv(processed_dir / "summary.csv")
-    passk_df = pd.read_csv(processed_dir / "passk.csv")
-    budget_df = pd.read_csv(processed_dir / "budget_curve.csv")
-    variance_df = pd.read_csv(processed_dir / "variance.csv")
-    cat_df = pd.read_csv(processed_dir / "category_breakdown.csv")
+    summary_df = _safe_read_csv(processed_dir / "summary.csv")
+    passk_df = _safe_read_csv(processed_dir / "passk.csv")
+    budget_df = _safe_read_csv(processed_dir / "budget_curve.csv")
+    variance_df = _safe_read_csv(processed_dir / "variance.csv")
+    cat_df = _safe_read_csv(processed_dir / "category_breakdown.csv")
 
     return {
         "tier_dot_whisker": plot_tier_dot_whisker(summary_df, figures_dir, meta),
