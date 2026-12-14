@@ -41,6 +41,15 @@ def render_report(
         loader=FileSystemLoader(str(_TEMPLATES_DIR)),
         autoescape=select_autoescape(["html"]),
     )
+
+    def _fmt_pct(val: Any) -> str:
+        import math
+
+        if val is None or (isinstance(val, float) and math.isnan(val)):
+            return "N/A"
+        return f"{float(val) * 100:.1f}%"
+
+    env.filters["pct"] = _fmt_pct
     context = {
         "meta": meta,
         "summary": meta["summary"],

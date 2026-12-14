@@ -20,19 +20,26 @@ class JsonlStore:
         self.traces_dir = self.experiment_dir / "traces"
         self._lock = threading.Lock()
 
-    def completed_keys(self) -> set[tuple[str, str, int]]:
-        """Return (task_id, agent_id, attempt) keys already persisted on disk for resume."""
-        keys: set[tuple[str, str, int]] = set()
+    def completed_keys(self, *, retry_infra: bool = False) -> set[tuple[str, str, int]]:
+        """Return (task_id, agent_id, attempt) keys already persisted on disk for resume.
+
+        When retry_infra=True, keys whose latest record had infra_error=True are NOT marked
+        completed so they will be retried cleanly (appending a fresh record).
+        """
+        latest: dict[tuple[str, str, int], bool] = {}
         if not self.records_path.exists():
-            return keys
+            return set()
         with self.records_path.open("r", encoding="utf-8") as f:
             for line in f:
                 line = line.strip()
                 if not line:
                     continue
                 rec = json.loads(line)
-                keys.add((str(rec["task_id"]), str(rec["agent_id"]), int(rec["attempt"])))
-        return keys
+                key = (str(rec["task_id"]), str(rec["agent_id"]), int(rec["attempt"]))
+                latest[key] = bool(rec.get("infra_error", False))
+        if retry_infra:
+            return {k for k, is_infra in latest.items() if not is_infra}
+        return set(latest.keys())
 
     def write_trace(self, run_id: str, trace: list[dict[str, Any]]) -> str | None:
         """Persist per-run trace events to traces/<run_id>.jsonl and return relative path."""

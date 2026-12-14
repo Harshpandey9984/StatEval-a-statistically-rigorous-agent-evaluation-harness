@@ -179,6 +179,8 @@ def analyze_experiment(
 
     for a, b in itertools.combinations(ordered_agents, 2):
         common_tasks = agent_task_rates[a].index.intersection(agent_task_rates[b].index)
+        if len(common_tasks) == 0:
+            continue
         ra = agent_task_rates[a].loc[common_tasks].to_numpy(dtype=float)
         rb = agent_task_rates[b].loc[common_tasks].to_numpy(dtype=float)
 
@@ -189,18 +191,23 @@ def analyze_experiment(
             n_boot=n_boot,
             rng=np.random.default_rng(rng.integers(0, 2**32 - 1)),
         )
-        # Attempt-1 binary cross-check with exact McNemar
-        att1_a = (
-            df[(df["agent_id"] == a) & (df["attempt"] == 1)]
-            .set_index("task_id")["passed_num"]
-            .reindex(common_tasks)
-        )
-        att1_b = (
-            df[(df["agent_id"] == b) & (df["attempt"] == 1)]
-            .set_index("task_id")["passed_num"]
-            .reindex(common_tasks)
-        )
-        mcn = mcnemar_test(att1_a.to_numpy(dtype=float), att1_b.to_numpy(dtype=float))
+        # Single-run binary cross-check: pick first attempt with overlapping valid outcomes
+        mcn_p = float("nan")
+        for att_val in sorted(df["attempt"].unique().tolist()):
+            att_a = (
+                df[(df["agent_id"] == a) & (df["attempt"] == att_val)]
+                .set_index("task_id")["passed_num"]
+                .reindex(common_tasks)
+            )
+            att_b = (
+                df[(df["agent_id"] == b) & (df["attempt"] == att_val)]
+                .set_index("task_id")["passed_num"]
+                .reindex(common_tasks)
+            )
+            if int((att_a.notna() & att_b.notna()).sum()) > 0:
+                mcn = mcnemar_test(att_a.to_numpy(dtype=float), att_b.to_numpy(dtype=float))
+                mcn_p = mcn.p_value
+                break
 
         raw_pvals.append(res.p_value)
         pair_rows.append(
@@ -214,7 +221,7 @@ def analyze_experiment(
                 "standardized_effect": res.standardized_effect,
                 "n_pairs": res.n_pairs,
                 "raw_p": res.p_value,
-                "mcnemar_att1_p": mcn.p_value,
+                "mcnemar_att1_p": mcn_p,
             }
         )
 
@@ -253,7 +260,7 @@ def analyze_experiment(
         grid = [m for m in range(5, n_common + 1, 5)]
         if n_common not in grid and n_common >= 5:
             grid.append(n_common)
-        if grid:
+        if grid and n_common >= 5:
             budget_df = budget_curve(
                 ra,
                 rb,
@@ -268,7 +275,7 @@ def analyze_experiment(
 
         diff_vec = ra - rb
         sigma_d = float(np.std(diff_vec, ddof=1)) if len(diff_vec) > 1 else 0.0
-        obs_delta = abs(float(np.mean(diff_vec)))
+        obs_delta = abs(float(np.mean(diff_vec))) if len(diff_vec) > 0 else 0.0
         sample_size_est = {
             "agent_a": top_a,
             "agent_b": comp_b,

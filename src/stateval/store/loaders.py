@@ -44,11 +44,14 @@ def load_run_records(path: str | Path) -> list[RunRecord]:
 
 
 def records_to_dataframe(records: list[RunRecord]) -> pd.DataFrame:
-    """Convert RunRecords to a flat pandas DataFrame."""
+    """Convert RunRecords to a flat pandas DataFrame (keeping latest record if retried)."""
     if not records:
         return pd.DataFrame()
     rows = [json.loads(r.model_dump_json()) for r in records]
     df = pd.DataFrame(rows)
+    df = df.drop_duplicates(
+        subset=["experiment_id", "task_id", "agent_id", "attempt"], keep="last"
+    ).reset_index(drop=True)
     df["passed_num"] = df["passed"].map(
         lambda v: np.nan if v is None or pd.isna(v) else float(bool(v))
     )

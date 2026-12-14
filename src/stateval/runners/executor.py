@@ -13,7 +13,7 @@ import numpy as np
 from stateval.agents import Agent, RunContext
 from stateval.cost import compute_cost_usd
 from stateval.runners.budget import BudgetGuard
-from stateval.runners.retry import is_transient_error, run_with_retry
+from stateval.runners.retry import is_daily_quota_error, is_transient_error, run_with_retry
 from stateval.schemas import ExperimentConfig, RunRecord, Task
 from stateval.store import JsonlStore
 from stateval.verifiers import file_sha256, get_verifier
@@ -68,9 +68,11 @@ class ExperimentExecutor:
         self.budget_guard = BudgetGuard(budget_usd=config.budget_usd)
         self.code_commit = current_git_sha()
 
-    def build_schedule(self) -> tuple[list[tuple[Task, Agent, int]], int]:
+    def build_schedule(
+        self, *, retry_infra: bool = False
+    ) -> tuple[list[tuple[Task, Agent, int]], int]:
         """Build shuffled, interleaved (task, agent, attempt) work queue minus already-stored keys."""
-        completed = self.store.completed_keys()
+        completed = self.store.completed_keys(retry_infra=retry_infra)
         work: list[tuple[Task, Agent, int]] = []
         skipped = 0
 
@@ -88,19 +90,22 @@ class ExperimentExecutor:
             work = [work[int(i)] for i in order]
         return work, skipped
 
-    async def run_all(self) -> ExecutionSummary:
+    async def run_all(self, *, retry_infra: bool = False) -> ExecutionSummary:
         """Execute all pending runs concurrently up to concurrency & budget limits."""
-        work, skipped = self.build_schedule()
+        work, skipped = self.build_schedule(retry_infra=retry_infra)
         sem = asyncio.Semaphore(self.config.concurrency)
         rng = np.random.default_rng(self.config.seed + 1)
 
         executed = 0
         infra_errors = 0
         stopped_by_budget = False
+        exhausted_models: set[str] = set()
 
         async def _execute_one(task: Task, agent: Agent, attempt: int) -> None:
             nonlocal executed, infra_errors, stopped_by_budget
             async with sem:
+                if agent.model in exhausted_models:
+                    return
                 if not await self.budget_guard.can_proceed():
                     stopped_by_budget = True
                     return
@@ -201,6 +206,8 @@ class ExperimentExecutor:
                         raise RuntimeError(
                             f"Fatal API configuration error for agent={agent.id} model={agent.model}: {exc}"
                         ) from exc
+                    if is_daily_quota_error(exc):
+                        exhausted_models.add(agent.model)
                     is_infra = is_transient_error(exc)
                     if is_infra:
                         infra_errors += 1

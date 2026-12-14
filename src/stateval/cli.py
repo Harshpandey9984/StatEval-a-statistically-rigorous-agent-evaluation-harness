@@ -90,6 +90,12 @@ def run_cmd(
     budget_usd: Annotated[
         float | None, typer.Option("--budget-usd", help="Override budget cap in USD.")
     ] = None,
+    retry_infra: Annotated[
+        bool,
+        typer.Option(
+            "--retry-infra", help="Retry runs whose previous attempt ended in infra_error=True."
+        ),
+    ] = False,
 ) -> None:
     """Execute an experiment (resume-safe, interleaved, budget-guarded)."""
     exp_cfg = load_experiment_config(config)
@@ -105,7 +111,7 @@ def run_cmd(
     agents = [build_agent(ac, oracle_answers=oracle_map) for ac in agent_cfgs]
 
     executor = ExperimentExecutor(exp_cfg, agents, tasks, pricing)
-    work, skipped = executor.build_schedule()
+    work, skipped = executor.build_schedule(retry_infra=retry_infra)
 
     if dry_run:
         est_total = 0.0
@@ -129,7 +135,7 @@ def run_cmd(
         )
         return
 
-    summary = asyncio.run(executor.run_all())
+    summary = asyncio.run(executor.run_all(retry_infra=retry_infra))
     console.print(
         f"[green]Experiment {summary.experiment_id} finished[/green]: "
         f"executed={summary.executed_runs}, skipped_resumed={summary.skipped_resumed}, "
